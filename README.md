@@ -1,20 +1,20 @@
 # Ansari House
 
-Concept house designs for a 20 × 25 ft plot (stilt parking + 2 floors + roof), joined to the existing house behind it through doors in the stair lobby.
+Concept house design for a 15 × 30 ft plot (15 ft frontage, 30 ft deep; stilt parking + 2 floors + roof floor), joined to the existing house behind it through doors in the stair lobby.
 
 **Live site:** https://aliansaari.github.io/ansari-house/
 
 | File | What it is |
 |---|---|
 | `index.html` | Start page linking both designs |
-| `ansari-house.html` | Latest design: 3 bedrooms, each with an attached bath; 3D model, cutaway plans, evening lighting |
-| `jaali-house.html` | Earlier design: 2 bedrooms + study, jaali and louver front |
+| `ansari-house.html` | Latest design for 15 × 30: 2 bedroom suites, sky court, roof terrace; 3D model, cutaway plans, evening lighting |
+| `jaali-house.html` | Older concept for the earlier (wrong) 20 × 25 size, kept for reference |
 
 ## How the 3D model works
 
 Each page is a single HTML file. The 3D house is built in code with [three.js](https://threejs.org) (r128, loaded from a CDN), so there are no separate model files.
 
-- **House layout** (rooms, walls, doors, windows, furniture) is the `FLOORS` list near the top of the first `<script>` block. Units are feet; `x` runs left to right facing the house from the road, `y` runs from the road (0) to the back wall (25).
+- **House layout** (rooms, walls, doors, windows, furniture) is the `FLOORS` list near the top of the first `<script>` block. Units are feet; `x` runs left to right facing the house from the road, `y` runs from the road (0) to the back wall (30). The plot is 15 ft wide (`x` 0 to 15).
 - **Floor heights** are set by `H` (3.0 m floor to floor) and `G0` (stilt floor level).
 - **Front elevation features** (stone column, window frames, balcony frame, lights) are in the "front elevation features" block of the second `<script>`.
 - The 2D plans, code-check table, door/window schedule and area schedule are all calculated from the same `FLOORS` data, so changing a room updates everything.
