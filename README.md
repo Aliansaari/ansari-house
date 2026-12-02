@@ -7,7 +7,7 @@ Concept house design for a 15 × 30 ft plot (15 ft frontage, 30 ft deep; stilt p
 | File | What it is |
 |---|---|
 | `index.html` | Start page linking both designs |
-| `ansari-house.html` | Latest design for 15 × 30: 2 bedroom suites, sky court, roof terrace; 3D model, cutaway plans, evening lighting |
+| `ansari-house.html` | Latest design for 15 × 30: big living hall, master suite, link on the left, open roof; 3D model, cutaway plans, evening lighting |
 | `jaali-house.html` | Older concept for the earlier (wrong) 20 × 25 size, kept for reference |
 
 ## How the 3D model works
