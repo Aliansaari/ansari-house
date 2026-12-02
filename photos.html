@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ansari House photos</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#121416);--ink:light-dark(#1a1d20,#ebe8e3);--mute:light-dark(#5b6166,#a4a8ac);--rule:light-dark(#dcd9d3,#34373b);--terra:light-dark(#bf522a,#e27a50)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif}
+header{padding:clamp(28px,6vw,64px) max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font:700 clamp(34px,6vw,56px)/1.05 "Archivo Narrow",sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+header p{color:var(--mute);max-width:64ch;margin:0 0 6px}
+header a{color:var(--terra)}
+main{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 64px;display:grid;gap:28px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+figure{margin:0;cursor:zoom-in}
+figure img{width:100%;display:block;border-radius:6px;background:var(--rule);aspect-ratio:16/10;object-fit:cover}
+.hero figure img{aspect-ratio:auto;max-height:82vh;object-fit:contain;background:none}
+figcaption{padding:10px 2px 0}
+figcaption b{display:block;font:700 21px/1.15 "Archivo Narrow",sans-serif}
+figcaption span{color:var(--mute);font-size:15px}
+.note{color:var(--mute);font-size:14px;border-top:1px solid var(--rule);padding-top:16px}
+#lb{position:fixed;inset:0;background:rgba(8,9,10,.94);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9;padding:16px}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:86vh;border-radius:4px}
+#lb p{color:#ddd;margin:12px 0 0;text-align:center;max-width:70ch}
+#lb button{position:absolute;background:none;border:0;color:#fff;font-size:40px;cursor:pointer;padding:8px 16px}
+#x{top:8px;right:8px}#pv{left:4px;top:45%}#nx{right:4px;top:45%}
+</style>
+</head>
+<body>
+<header>
+<h1>Ansari House, as it will look</h1>
+<p>Photo-style pictures of the new house on the 15 × 30 ft plot: the outside by day and in the evening, the car parking, and every room inside. Tap a picture to see it full screen.</p>
+<p><a href="ansari-house.html">Walk through the 3D model</a> · <a href="index.html">All designs</a></p>
+</header>
+<main>
+<section class="hero">
+ <figure><img src="renders/front.jpg" alt="Front of the house by day" loading="eager"><figcaption><b>The front, by day</b><span>Stone strip over the entrance on the left, the car gate, the living hall window with its deep frame, the bedroom balcony with a glass railing, and the solar pergola on the roof.</span></figcaption></figure>
+ <figure><img src="renders/dusk.jpg" alt="Front of the house in the evening with lights on"><figcaption><b>The front, in the evening</b><span>Lights on inside, warm wall washers on the stone and a lit name board over the parking.</span></figcaption></figure>
+</section>
+<section class="grid">
+ <figure><img src="renders/car.jpg" alt="Car parked in the stilt parking" loading="lazy"><figcaption><b>Car parking</b><span>The car fits under the house with room to open the doors. The car gate slides behind the right pillar; two scooters park behind the car.</span></figcaption></figure>
+ <figure><img src="renders/living.jpg" alt="Living hall with sofas and TV wall" loading="lazy"><figcaption><b>Living hall (first floor)</b><span>The guest hall at the front: two sofas, a wood TV wall and the big front window with sheer curtains.</span></figcaption></figure>
+ <figure><img src="renders/kitchen.jpg" alt="Dining table with the kitchen behind" loading="lazy"><figcaption><b>Dining and kitchen</b><span>Family side, behind the hall. The family reaches it from the link door without guests seeing them.</span></figcaption></figure>
+ <figure><img src="renders/master.jpg" alt="Master bedroom with balcony" loading="lazy"><figcaption><b>Master bedroom (second floor)</b><span>King bed, wardrobe and a glass sliding door to the front balcony with planters.</span></figcaption></figure>
+ <figure><img src="renders/bed2.jpg" alt="Bedroom 2" loading="lazy"><figcaption><b>Bedroom 2</b><span>Double bed and a study desk. A glass wall looks into the stair sky court for light and air.</span></figcaption></figure>
+ <figure><img src="renders/bath.jpg" alt="Shared bathroom" loading="lazy"><figcaption><b>Shared bathroom</b><span>Wall-hung WC, a floating vanity with a lit mirror, and a rain shower behind a glass screen.</span></figcaption></figure>
+ <figure><img src="renders/stair2.jpg" alt="Stair with wood fins" loading="lazy"><figcaption><b>Stair and sky court</b><span>Granite steps with wood fins between the flights; the glass roof above brings daylight down to every floor.</span></figcaption></figure>
+ <figure><img src="renders/roof.jpg" alt="Roof terrace with pergola" loading="lazy"><figcaption><b>Roof terrace</b><span>Sit-out under the solar pergola, a covered washing and drying area, and planters round the edge.</span></figcaption></figure>
+ <figure><img src="renders/aerial.jpg" alt="Aerial view of the house on the street" loading="lazy"><figcaption><b>From above</b><span>The house on the street, with the roof garden and the glass roof over the stair.</span></figcaption></figure>
+</section>
+<p class="note">These are computer renders of the concept design. The furniture, colours, finishes and car are examples to show the feel of each space; the final choices are yours and the architect's.</p>
+</main>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo"><button id="x" aria-label="Close">×</button><button id="pv" aria-label="Previous">‹</button><button id="nx" aria-label="Next">›</button><img alt=""><p></p></div>
+<script>
+const figs=[...document.querySelectorAll('figure')],lb=document.getElementById('lb'),li=lb.querySelector('img'),lp=lb.querySelector('p');let cur=0;
+function show(i){cur=(i+figs.length)%figs.length;const f=figs[cur];li.src=f.querySelector('img').src;li.alt=f.querySelector('img').alt;lp.textContent=f.querySelector('b').textContent+' — '+f.querySelector('span').textContent;lb.classList.add('on')}
+figs.forEach((f,i)=>f.addEventListener('click',()=>show(i)));
+document.getElementById('x').onclick=()=>lb.classList.remove('on');document.getElementById('pv').onclick=e=>{e.stopPropagation();show(cur-1)};document.getElementById('nx').onclick=e=>{e.stopPropagation();show(cur+1)};
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('on')});
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+</script>
+</body>
+</html>

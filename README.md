@@ -7,6 +7,7 @@ Concept house design for a 15 × 30 ft plot (15 ft frontage, 30 ft deep; stilt p
 | File | What it is |
 |---|---|
 | `index.html` | Start page linking both designs |
+| `photos.html` | Realistic photos (Blender Cycles renders) of the latest design, outside and every room |
 | `ansari-house.html` | Latest design for 15 × 30: 2 bedrooms, private kitchen, stair sky court, link on the left, open roof; 3D model, cutaway plans, evening lighting |
 | `jaali-house.html` | Older concept for the earlier (wrong) 20 × 25 size, kept for reference |
 
@@ -18,6 +19,18 @@ Each page is a single HTML file. The 3D house is built in code with [three.js](h
 - **Floor heights** are set by `H` (3.0 m floor to floor) and `G0` (stilt floor level).
 - **Front elevation features** (stone column, window frames, balcony frame, lights) are in the "front elevation features" block of the second `<script>`.
 - The 2D plans, code-check table, door/window schedule and area schedule are all calculated from the same `FLOORS` data, so changing a room updates everything.
+
+## How the photos are made
+
+`renders/source/build.py` rebuilds the same house in [Blender](https://www.blender.org) from `renders/source/house.json` (the `FLOORS` data exported from `ansari-house.html` as `window.HOUSE`), adds detailed furniture, the car and materials, and renders each view with Cycles:
+
+```
+pip install bpy            # Blender as a Python module
+cd renders/source
+python3 build.py front living kitchen --res 1440 900 --samples 96   # writes out/<view>.jpg
+```
+
+Views: front, dusk, car, living, kitchen, master, bed2, bath, stair2, roof, aerial. After changing the plan, export `window.HOUSE` again to `house.json` and re-render.
 
 ## Editing from another computer
 
