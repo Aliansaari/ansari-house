@@ -181,7 +181,7 @@ loader.load('site3d/ansari-house.glb', (g) => {
   frame('all', false); render();
 }, (e) => {
   const mb = (e.loaded / 1048576).toFixed(1);
-  if (e.total) { fill.style.width = (100 * e.loaded / e.total) + '%'; loadtext.textContent = `Loading the house, ${Math.round(100 * e.loaded / e.total)}%`; }
+  if (e.total) { const pc = Math.min(100, Math.round(100 * e.loaded / e.total)); fill.style.width = pc + '%'; loadtext.textContent = `Loading the house, ${pc}%`; }
   else loadtext.textContent = `Loading the house, ${mb} MB`;
 }, (err) => { console.error(err); loadtext.textContent = 'The 3D model could not load. Check your connection and reload the page.'; });
 
