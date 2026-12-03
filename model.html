@@ -26,7 +26,13 @@ body{background:var(--dusk);color:var(--dusk-ink);overflow:hidden;display:flex;f
 /* room list for the chosen floor */
 .rooms{position:absolute;left:clamp(12px,2.4vw,32px);bottom:clamp(76px,9vh,96px);width:min(300px,calc(100% - 24px));background:color-mix(in srgb,var(--dusk) 86%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:14px 16px 10px;border-left:2px solid var(--brass)}
 .rooms[hidden]{display:none}
-.rooms h2{font-size:30px;color:#fff;margin-bottom:6px}
+.rooms summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.rooms summary::-webkit-details-marker{display:none}
+.rooms summary h2{font-size:30px;color:#fff;margin:0}
+.rooms summary span{font:600 15px/1 var(--display);color:var(--brass);white-space:nowrap}
+.rooms summary span::after{content:"Hide sizes"} .rooms details:not([open]) summary span::after{content:"Room sizes"}
+.rooms ul{margin-top:8px!important}
+.rooms summary:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
 .rooms ul{list-style:none;margin:0;padding:0;font-size:15px}
 .rooms li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted #ffffff30;color:#d5d8d4}
 .rooms li span{color:#9aa3aa;white-space:nowrap}
@@ -54,11 +60,14 @@ body{background:var(--dusk);color:var(--dusk-ink);overflow:hidden;display:flex;f
   .ladder button small{font-size:12px;margin:0 0 3px}
   .ladder button span{font-size:17px}
   .ladder button em{display:none}
-  .rooms{top:12px;bottom:auto;left:12px;padding:10px 12px 6px}
-  .rooms h2{font-size:24px}
+  .rooms{top:10px;bottom:auto;left:10px;width:auto;max-width:calc(100% - 20px);padding:8px 12px}
+  .rooms summary h2{font-size:22px}
   .rooms li{font-size:14px;padding:3px 0}
-  .tools{bottom:12px;left:8px;right:8px}
-  .tools button{flex:1;justify-content:center;padding:0 8px;font-size:16px}
+  .ladder{bottom:52px}
+  .ladder button small{display:none}
+  .ladder button{padding:11px 2px 9px}
+  .tools{bottom:8px;left:8px;right:8px;gap:6px}
+  .tools button{flex:1;justify-content:center;padding:0 8px;font-size:15px;min-height:38px}
   .hint{display:none}
 }
 </style>
@@ -80,10 +89,10 @@ body{background:var(--dusk);color:var(--dusk-ink);overflow:hidden;display:flex;f
 <main id="stage">
   <ol class="ladder" aria-label="Show a floor">
     <li><button type="button" data-floor="all" aria-pressed="true"><small>Outside</small><span>Whole house</span></button></li>
-    <li><button type="button" data-floor="3" aria-pressed="false"><small>+9.18 m</small><span>Roof</span></button></li>
-    <li><button type="button" data-floor="2" aria-pressed="false"><small>+6.18 m</small><span>Bedrooms</span></button></li>
-    <li><button type="button" data-floor="1" aria-pressed="false"><small>+3.18 m</small><span>Family<em> floor</em></span></button></li>
-    <li><button type="button" data-floor="0" aria-pressed="false"><small>+0.18 m</small><span>Stilt</span></button></li>
+    <li><button type="button" data-floor="3" aria-pressed="false"><small>+30′1″</small><span>Roof</span></button></li>
+    <li><button type="button" data-floor="2" aria-pressed="false"><small>+20′3″</small><span>Bedrooms</span></button></li>
+    <li><button type="button" data-floor="1" aria-pressed="false"><small>+10′5″</small><span>Family<em> floor</em></span></button></li>
+    <li><button type="button" data-floor="0" aria-pressed="false"><small>+0′7″</small><span>Stilt</span></button></li>
   </ol>
   <aside class="rooms" id="rooms" hidden aria-live="polite"></aside>
   <div class="tools">
@@ -166,6 +175,7 @@ loader.load('site3d/ansari-house.glb', (g) => {
     if (/^(floor_\d|facade|context)$/.test(o.name)) groups[o.name] = o;
     if (!o.isMesh) return;
     o.castShadow = o.receiveShadow = true;
+    if (/^ground/.test(o.name) && o.material) { o.material = o.material.clone(); o.material.color.set('#b9b8b0'); }
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     mats.forEach((m) => {
       m.clippingPlanes = [clip]; m.clipShadows = true;
@@ -188,9 +198,11 @@ loader.load('site3d/ansari-house.glb', (g) => {
 // camera moves that answer a button press
 let tween = null;
 function frame(which, animate = true) {
-  const t = which === 'all' ? P(7.5, 14, 4.5) : P(7.5, 13, LV[which]);
-  const c = which === 'all' ? P(-24, -52, 13) : P(18, -16, LV[which] + 15);
-  if (mobile) c.sub(t).multiplyScalar(1.25).add(t);
+  const tall = stage.clientHeight > stage.clientWidth * 1.15;
+  let t, c;
+  if (which === 'all') { t = P(7.5, 12, 5.6); c = tall ? P(-16, -58, 11) : P(-24, -52, 13); }
+  else if (tall) { t = P(7.5, 14.5, LV[which]); c = P(7.5, -6.5, LV[which] + 14.5); }
+  else { t = P(7.5, 13, LV[which]); c = P(19, -14, LV[which] + 15); }
   if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c); controls.target.copy(t); controls.update(); render(); return; }
   tween = { t0: performance.now(), dur: 900, fromC: camera.position.clone(), fromT: controls.target.clone(), c, t };
   render();
@@ -206,7 +218,7 @@ function showFloor(which) {
   if (which === 'all') { r.hidden = true; }
   else {
     const [name, list] = ROOMS[which];
-    r.innerHTML = `<h2>${name}</h2><ul>${list.map(([a, b]) => `<li>${a}<span>${b}</span></li>`).join('')}</ul>`;
+    r.innerHTML = `<details${mobile ? '' : ' open'}><summary><h2>${name}</h2><span></span></summary><ul>${list.map(([a, b]) => `<li>${a}<span>${b}</span></li>`).join('')}</ul></details>`;
     r.hidden = false;
   }
   frame(which);

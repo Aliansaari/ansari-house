@@ -77,6 +77,13 @@
 
 /* ---------- the front, drawn: the elevation with its real dimensions ---------- */
 .drawn{background:var(--lime-2)}
+.night{background:#1b2127;color:var(--dusk-ink)}
+.night .elev{--l3:22.8%;--l2:47.1%;--l1:72%;--l0:95.7%}
+.night h2{color:#fff}.night .intro{color:#c9ccc8}
+.night .elev .dim,.night .elev .levels li{color:#e6e3da;border-color:#e6e3da}
+.night .elev .dim b{background:#1b2127}
+.night .elev .levels small{color:#9aa3aa}
+.night .mat li{border-color:#ffffff22}.night .mat b{color:#fff}.night .mat span{color:#aab1b7}
 .drawn .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(32px,6vw,120px);align-items:center}
 .elev{position:relative;padding-left:118px;padding-top:34px;margin:0}
 .elev img{width:100%;aspect-ratio:540/1070;object-fit:cover}
@@ -95,16 +102,22 @@
 
 /* ---------- inside: full-bleed living room, caption on the picture ---------- */
 .bleed{position:relative;min-height:min(92svh,1000px);display:flex;align-items:flex-end;color:#fff}
-.bleed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.bleed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 .bleed::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,25,30,.72),rgba(20,25,30,0) 45%)}
 .bleed .cap{position:relative;z-index:1;max-width:1600px;width:100%;margin:0 auto;padding:0 var(--gut) clamp(28px,6vh,64px)}
 .bleed h2{color:#fff;font-size:clamp(46px,6.4vw,104px);margin-bottom:12px}
 .bleed p{color:#e7e5df;font-size:18px;max-width:46ch;margin:0}
+.duo{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,2.6vw,40px);align-items:start}
+.duo figure{margin:0}.duo img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.duo .small{margin-top:clamp(40px,9vw,160px)}
+.duo figcaption{padding-top:14px;font-size:17px;color:var(--stone);max-width:46ch}
+.duo figcaption b{display:block;font:700 clamp(28px,2.4vw,40px)/1 var(--display);color:var(--steel);margin-bottom:6px}
+@media (max-width:760px){.duo{grid-template-columns:1fr}.duo .small{margin-top:0}}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:center}
 .pair img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .pair h3{font-size:clamp(40px,4.4vw,72px);margin-bottom:16px}
 .pair p{font-size:18px;max-width:42ch}
-@media (max-width:760px){.pair{grid-template-columns:1fr}.bleed img{object-position:62% 60%}}
+@media (max-width:760px){.pair{grid-template-columns:1fr}.bleed{min-height:72svh}.bleed img{object-position:38% 50%}}
 
 /* ---------- 3D invitation ---------- */
 .three{background:var(--dusk);color:var(--dusk-ink)}
@@ -177,12 +190,12 @@
         <img class="on" data-f="0" src="renders/web/cut_stilt-crop.jpg" alt="">
         <img data-f="1" src="renders/web/cut_first-crop.jpg" alt="" loading="lazy">
         <img data-f="2" src="renders/web/cut_second-crop.jpg" alt="" loading="lazy">
-        <span class="tag" id="tag">+0.18 m</span>
+        <span class="tag" id="tag">+0′7″</span>
       </div>
       <div class="steps">
-        <article class="step" data-f="0" data-l="+0.18 m">
+        <article class="step" data-f="0" data-l="+0′7″">
           <img class="pic" src="renders/web/cut_stilt-crop.jpg" loading="lazy" alt="Stilt floor from above: the car parked in front, bikes and guest WC behind.">
-          <div class="lv">+0.18 m</div>
+          <div class="lv">+0′7″</div>
           <h3>Stilt</h3>
           <p>The car parks nose to the road with room to open its doors. A walkway on the left leads past it to the stair and the door into the existing house.</p>
           <ul class="rooms">
@@ -193,9 +206,9 @@
             <li>Door to the existing house <span>back left</span></li>
           </ul>
         </article>
-        <article class="step" data-f="1" data-l="+3.18 m">
+        <article class="step" data-f="1" data-l="+10′5″">
           <img class="pic" src="renders/web/cut_first-crop.jpg" loading="lazy" alt="First floor from above: balcony, living room, dining table, kitchen behind a black glass sliding wall.">
-          <div class="lv">+3.18 m</div>
+          <div class="lv">+10′5″</div>
           <h3>Family floor</h3>
           <p>Living, dining and kitchen in one line, 21′3″ from the balcony doors to the kitchen wall. Slide the black glass wall shut and the kitchen disappears.</p>
           <ul class="rooms">
@@ -206,9 +219,9 @@
             <li>Balcony <span>13′6″ × 2′3″</span></li>
           </ul>
         </article>
-        <article class="step" data-f="2" data-l="+6.18 m">
+        <article class="step" data-f="2" data-l="+20′3″">
           <img class="pic" src="renders/web/cut_second-crop.jpg" loading="lazy" alt="Second floor from above: front bedroom, two bathrooms in the middle, back bedroom with a desk.">
-          <div class="lv">+6.18 m</div>
+          <div class="lv">+20′3″</div>
           <h3>Bedrooms</h3>
           <p>Two bedrooms, each with its own bathroom behind a sliding door. Skylights over both bathrooms bring in daylight and fresh air from the roof.</p>
           <ul class="rooms">
@@ -224,45 +237,47 @@
 </section>
 
 <section class="bleed" aria-labelledby="hin">
-  <img src="renders/web/living.jpg" loading="lazy" alt="Living room with a cream L-sofa, leather lounge chair and ceiling fan; the dining table and kitchen behind.">
+  <img src="renders/web/living_wide.jpg" width="1920" height="1080" loading="lazy" alt="Living room with a cream L-sofa, leather lounge chair and ceiling fan; the dining table, pendant lamp and kitchen beyond.">
   <div class="cap">
     <h2 id="hin">Inside</h2>
-    <p>A cream L-sofa along the wall keeps the middle of the room open. The dining table sits under a single pendant, with the kitchen just behind.</p>
+    <p>From the balcony doors you see 21′3″ straight through living, dining and kitchen. The sofa keeps to the wall so the middle stays open.</p>
   </div>
 </section>
 
-<section class="sec">
-  <div class="wide pair">
-    <img src="renders/web/bedroom.jpg" loading="lazy" alt="Front bedroom with a double bed against a walnut slatted wall, side tables and hanging lamps.">
-    <div>
-      <h3>Front bedroom</h3>
-      <p>13′6″ wide, with the bed against a walnut slatted wall and a lamp hanging on each side. The window sits behind teak fins, so the street can’t see in.</p>
-      <a class="btn line" href="ansari-house-15x31.html">See the plans</a>
-    </div>
+<section class="sec rooms2">
+  <div class="wide duo">
+    <figure class="big">
+      <img src="renders/web/kitchen_wide.jpg" width="1920" height="1080" loading="lazy" alt="Kitchen seen from the dining table, with the black glass sliding wall pushed open.">
+      <figcaption><b>Kitchen</b>Behind a black glass sliding wall. Open it and the kitchen joins the room; close it and cooking stays out of sight.</figcaption>
+    </figure>
+    <figure class="small">
+      <img src="renders/web/bedroom_wide.jpg" width="1920" height="1080" loading="lazy" alt="Front bedroom: double bed against a walnut slatted wall, the teak battens of the front window on the right.">
+      <figcaption><b>Front bedroom</b>13′6″ wide. The window looks out through teak battens, so daylight comes in and the street can’t see in.</figcaption>
+    </figure>
   </div>
 </section>
 
-<section class="sec drawn" aria-labelledby="hfront">
+<section class="sec drawn night" aria-labelledby="hfront">
   <div class="wide grid">
     <div>
       <h2 id="hfront">The front</h2>
-      <p class="intro">Fifteen feet of frontage, four levels, built from a few honest materials.</p>
+      <p class="intro">A charcoal frame holds the two upper floors, standing 1′6″ proud of the house. At night a line of light runs round its inside edge.</p>
       <ul class="mat">
-        <li><i style="background:#8d7f6e"></i><div><b>Stacked stone pier</b><span>Runs the full height on the left and carries the wall lights.</span></div></li>
-        <li><i style="background:#85552F"></i><div><b>Teak fins</b><span>Screen the front bedroom window; the room sees out, the street doesn’t see in.</span></div></li>
-        <li><i style="background:#9a9c9e"></i><div><b>Grey lime plaster</b><span>Frames the bedroom floor as one solid block.</span></div></li>
-        <li><i style="background:#B5914A"></i><div><b>Brass name letters</b><span>Over the stilt, lit at night.</span></div></li>
+        <li><i style="background:#2b2d30;outline:1px solid #ffffff40"></i><div><b>Charcoal concrete frame</b><span>Wraps both upper floors and shades them from the afternoon sun.</span></div></li>
+        <li><i style="background:#8f5d34"></i><div><b>Teak batten screen</b><span>Covers the bedroom window; the middle battens turn open for air and light.</span></div></li>
+        <li><i style="background:#8d7f6e"></i><div><b>Stacked stone pier</b><span>Runs past the roof on the left and carries the wall lights.</span></div></li>
+        <li><i style="background:#B5914A"></i><div><b>Brass name, warm light</b><span>The name sits on the frame over the gate; LED lines glow inside the frame.</span></div></li>
       </ul>
     </div>
-    <figure class="elev" aria-label="Front of the house with its width and floor levels marked">
+    <figure class="elev" aria-label="Front of the house at dusk, with its width and floor levels marked">
       <div class="dim" aria-hidden="true"><i></i><i></i><b>15′-0″</b></div>
       <ol class="levels" aria-label="Floor levels">
-        <li style="top:24.8%"><small>Open roof</small>+9.18 m</li>
-        <li style="top:48.6%"><small>Bedrooms</small>+6.18 m</li>
-        <li style="top:72.4%"><small>Family floor</small>+3.18 m</li>
-        <li style="top:96.7%"><small>Stilt</small>+0.18 m</li>
+        <li style="top:var(--l3)"><small>Open roof</small>+30′1″</li>
+        <li style="top:var(--l2)"><small>Bedrooms</small>+20′3″</li>
+        <li style="top:var(--l1)"><small>Family floor</small>+10′5″</li>
+        <li style="top:var(--l0)"><small>Stilt</small>+0′7″</li>
       </ol>
-      <img src="renders/web/hero-facade.jpg" width="540" height="1070" loading="lazy" alt="The front of Ansari House, straight on.">
+      <img src="renders/web/front-dusk-crop.jpg" width="540" height="1070" loading="lazy" alt="The front of Ansari House at dusk: the charcoal frame outlined in warm light, teak battens over the bedroom, the lit family floor and the brass name over the gate.">
     </figure>
   </div>
 </section>

@@ -236,6 +236,8 @@ def use_real_textures():
         tex, size, tint, ra, ns = v[:5]
         m = pbr('PBR ' + k, tex, size, tint, ra, ns, gray=(len(v) > 5 and v[5]))
         if m: M[k] = m; PBR_INFO[m.name] = (tex, size, tint, bool(len(v) > 5 and v[5]))
+    M['frame'] = pbr('PBR frame', 'concrete_wall_008', 2.2, (0.05, 0.05, 0.055), 0.05, 0.8) or bsdf_mat('Frame', srgb('#2d2f32'), 0.6)[0]
+    PBR_INFO[M['frame'].name] = ('concrete_wall_008', 2.2, (0.05, 0.05, 0.055), False)
     if 'oak' in M:
         M['ward'] = pbr('PBR wardrobe', 'oak_veneer_01', 1.8, (1.1, 1.05, 0.98), 0.0, 0.3) or M['ward']
         PBR_INFO[M['ward'].name] = ('oak_veneer_01', 1.8, (1.1, 1.05, 0.98), False)
@@ -751,22 +753,38 @@ def furnish(i, cut):
 # ---------------------------------------------------------------- facade
 def facade():
     L1, L2, L3 = LV[1], LV[2], LV[3]
-    box(0, -.12, .75, 0, 0, L3 + 1.07, M['stone'], 'stonepier')
-    box(14.25, -.08, 15, 0, 0, L3 + 1.07, M['grey'], 'rightpier')
-    for (a, b, z0, z1) in [(.75, 1.6, L2, L3 - SLAB - .2), (13.4, 14.25, L2, L3 - SLAB - .2), (1.6, 13.4, L2 + 2.6, L3 - SLAB - .2), (1.6, 13.4, L2, L2 + .4)]:
-        box(a, -.05, b, 0, z0, z1, M['grey'], 'sfcladding')
-    box(.75, -.06, 14.25, .3, L1 - SLAB - .55, L1 - SLAB, M['ext'], 'stiltfascia')
-    box(.75, -.06, 14.25, .25, L2 - SLAB - .35, L2, M['ext'], 'ffslab')
+    FR = M.get('frame', M['grey']); Y0 = -1.5            # the frame stands 1'6" proud of the house
+    zb, zt = L1 - SLAB - .62, L3 + 1.35                  # frame bottom (under the first floor) and top (above the roof parapet)
+    # stacked stone pier, full height and a little taller than the frame
+    box(0, -.2, .75, .25, 0, zt + .55, M['stone'], 'stonepier')
+    # the charcoal frame around the two upper floors
+    box(.75, Y0, 1.4, .25, zb, zt, FR, 'frame_l')
+    box(14.25, Y0, 15, .25, zb, zt, FR, 'frame_r')
+    box(.75, Y0, 15, .25, L3 + .38, zt, FR, 'frame_top')
+    box(.75, Y0, 15, .25, zb, L1 - SLAB, FR, 'frame_bot')
+    box(1.4, Y0, 14.25, 0, L1 - SLAB, L1, FR, 'frame_bot')
+    # warm teak lining inside the frame
+    box(1.4, Y0 + .02, 1.47, .25, L1, L3 + .38, M['wood'], 'liner'); box(14.18, Y0 + .02, 14.25, .25, L1, L3 + .38, M['wood'], 'liner')
+    box(1.4, Y0 + .02, 14.25, .25, L3 + .34, L3 + .38, M['wood'], 'liner')
+    # LED lines along the inside of the frame (lit at night)
+    box(1.47, Y0 + .1, 1.52, Y0 + .3, L1 + .05, L3 + .33, M['cove'], 'cove'); box(14.13, Y0 + .1, 14.18, Y0 + .3, L1 + .05, L3 + .33, M['cove'], 'cove')
+    box(1.47, Y0 + .1, 14.18, Y0 + .3, L3 + .31, L3 + .34, M['cove'], 'cove')
+    box(.75, Y0 + .05, 15, Y0 + .25, zb - .03, zb, M['cove'], 'stiltcove')
+    # slab edge between the floors: a crisp white ledge that casts a shadow line
+    box(1.47, -.9, 14.18, .25, L2 - SLAB - .25, L2 - .02, M['ext'], 'ffslab')
+    box(.75, -.06, 14.25, .25, L1 - SLAB - .1, L1, M['ext'], 'stiltfascia')
     box(.75, .25, 14.25, 2.5, L2 - SLAB - .02, L2 - SLAB, M['wood'], 'soffit')
     box(.9, .3, 14.1, .4, L2 - SLAB - .05, L2 - SLAB - .02, M['cove'], 'cove')
-    # second-floor window: deep wood-lined reveal + vertical black fins
-    box(2, .25, 13, .27, L2 + .6, L2 + 2.4, M['wood'], 'reveal')
-    for k in range(12):
-        x = 2.3 + k * 0.94
-        box(x, -.05, x + .12, .2, L2 + .55, L2 + 2.45, M['black'], 'fin')
-    box(1.6, -.12, 13.4, .25, L2 + 2.45, L2 + 2.6, M['ext'], 'frame_top'); box(1.6, -.12, 13.4, .25, L2 + .4, L2 + .55, M['ext'], 'frame_bot')
-    box(1.6, -.12, 2.0, .25, L2 + .4, L2 + 2.6, M['ext'], 'frame_l'); box(13.0, -.12, 13.4, .25, L2 + .4, L2 + 2.6, M['ext'], 'frame_r')
-    box(.75, -.06, 14.25, .25, L3 - SLAB - .2, L3, M['grey'], 'roofslab_edge')
+    # bedroom floor: a full-width screen of vertical teak battens; the middle ones are turned open
+    n = 0; x = 1.62
+    while x < 14.0:
+        open_ = 5.6 < x < 9.4
+        cx, cy = f(x + .065), f(-.45)
+        ob = boxm(-f(.065), -f(.17), f(.065), f(.17), L2 - .02, L3 + .31, M['wood'], 'batten')
+        ob.location = (cx, cy, 0)
+        if open_: ob.rotation_euler = (0, 0, math.radians(38))
+        x += .36; n += 1
+    box(1.47, -.7, 14.18, -.2, L2 - .06, L2 - .02, M['black'], 'battenrail'); box(1.47, -.7, 14.18, -.2, L3 + .27, L3 + .31, M['black'], 'battenrail')
     # roof pergola: black steel frame with teak slats over the front terrace
     for x in (.9, 13.85):
         for y in (.5, 7.5):
@@ -775,8 +793,6 @@ def facade():
     for k in range(22):
         x = 1.0 + k * .6
         box(x, .3, x + .22, 8.0, L3 + 2.5, L3 + 2.62, M['wood'], 'pergolaslat')
-    box(.75, -.04, 14.25, .1, L1 - SLAB - .55, L1 - SLAB - .5, M['cove'], 'stiltcove')
-    box(.75, -.04, 14.25, .25, L3 + 1.07, L3 + 1.11, M['grey'], 'coping')
     # gate: black frame, horizontal slats, wicket on the left
     for (a, b) in [(.75, 4.0), (4.25, 14.25)]:
         for k in range(14):
@@ -787,8 +803,8 @@ def facade():
     box(4.0, 0, 4.25, .45, 0, 2.1, M['black'], 'centralpost')
     # name in brass letters on the stilt fascia
     try:
-        bpy.ops.object.text_add(location=(f(7.9), -0.075, L1 - SLAB - .5))
-        t = bpy.context.object; t.data.body = 'ANSARI HOUSE'; t.data.size = .26; t.data.extrude = .012; t.data.align_x = 'CENTER'
+        bpy.ops.object.text_add(location=(f(8.1), f(Y0) - .004, L1 - SLAB - .48))
+        t = bpy.context.object; t.data.body = 'ANSARI HOUSE'; t.data.size = .3; t.data.extrude = .01; t.data.align_x = 'CENTER'
         t.rotation_euler = (math.pi / 2, 0, 0); t.data.materials.append(M['brass'])
         for c in t.users_collection: c.objects.unlink(t)
         CUR[0].objects.link(t)
@@ -796,7 +812,7 @@ def facade():
         print('text skipped', e)
     # wall washers on the stone pier
     for z in (2.4, L1 + 2.2, L2 + 2.2):
-        boxm(f(.15), -.25, f(.6), -.12, z, z + .12, M['black'], 'washer')
+        boxm(f(.15), -.25 - .06, f(.6), -.12 - .06, z, z + .12, M['black'], 'washer')
         sp = bpy.data.lights.new('washer', 'SPOT'); sp.energy = 0; sp.spot_size = 1.0; sp.color = (1, .78, .5)
         ob = bpy.data.objects.new('washer', sp); link(ob); ob.location = (f(.37), -.3, z - .05); ob.rotation_euler = (0, 0, 0)
     # water tank already on cabin roof; cabin roof slab and parapet
@@ -1045,6 +1061,15 @@ elif VIEW == 'living':
 elif VIEW == 'bedroom':
     build(); world(False)
     camera((f(2.6), f(9.6), LV[2] + 1.5), (f(12), f(2.5), LV[2] + 1.0), 16, 0, 0, True)
+elif VIEW == 'living_wide':
+    build(); world(False)
+    camera((f(11.6), f(3.0), LV[1] + 1.35), (f(4.6), f(20.5), LV[1] + 1.15), 17, 0, 0, True)
+elif VIEW == 'kitchen_wide':
+    build(); world(False)
+    camera((f(5.2), f(11.6), LV[1] + 1.5), (f(10.5), f(23.5), LV[1] + 1.05), 17, 0, 0, True)
+elif VIEW == 'bedroom_wide':
+    build(); world(False)
+    camera((f(4.2), f(10.2), LV[2] + 1.45), (f(12.8), f(3.4), LV[2] + 1.0), 16, 0, 0, True)
 elif VIEW == 'export':
     build(); export_web(OUT); sys.exit(0)
 
@@ -1063,7 +1088,7 @@ try:
 except Exception:
     try: SC.view_settings.look = 'None'
     except Exception: pass
-SC.view_settings.exposure = float(EXPO) if EXPO else {'living': 0.25, 'bedroom': -0.2}.get(VIEW, -0.35)
+SC.view_settings.exposure = float(EXPO) if EXPO else {'living': 0.25, 'bedroom': -0.2, 'living_wide': 0.25, 'kitchen_wide': 0.25, 'bedroom_wide': -0.1}.get(VIEW, -0.35)
 if ENGINE == 'cycles':
     r.engine = 'CYCLES'; cy = SC.cycles
     for k, v in (('device', 'CPU'), ('samples', SAMPLES), ('use_adaptive_sampling', True), ('adaptive_threshold', 0.02),
