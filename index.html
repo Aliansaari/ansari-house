@@ -5,85 +5,140 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ansari House: a house fifteen feet wide, Pune</title>
 <meta name="description" content="Stilt parking, an open family floor and two bedrooms with their own bathrooms on a 15 × 31 ft plot in Pune.">
-<meta name="theme-color" content="#E3E4DF">
+<meta name="theme-color" content="#26303A">
+<link rel="preload" as="image" href="renders/web/hero_dusk.jpg">
 <link rel="stylesheet" href="site.css">
 <style>
-/* hero: words on the left, the facade standing tall on the right, annotated like an elevation */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:clamp(24px,5vw,80px);align-items:end;padding-top:clamp(28px,6vw,80px);padding-bottom:clamp(40px,7vw,96px)}
-.hero h1{font-size:clamp(64px,10.5vw,168px);font-weight:800;line-height:.84;letter-spacing:-.01em}
-.hero .lede{font-size:clamp(18px,1.6vw,21px);line-height:1.6;margin:28px 0 32px;max-width:34ch}
+/* ---------- top bar floats over the hero, turns solid once you scroll ---------- */
+.bar.over{position:fixed;left:0;right:0;background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .3s,border-color .3s}
+.bar.over .name,.bar.over nav a{color:#f2efe8}
+.bar.over nav a[aria-current]{border-color:var(--brass)}
+.bar.over.solid{background:color-mix(in srgb,var(--lime) 92%,transparent);border-color:color-mix(in srgb,var(--steel) 14%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bar.over.solid .name{color:var(--steel)} .bar.over.solid nav a{color:var(--stone)} .bar.over.solid nav a[aria-current]{color:var(--steel)}
+
+/* ---------- hero: the street at dusk, full screen ---------- */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:var(--dusk)}
+.hero picture,.hero .shot{position:absolute;inset:0}
+.hero .shot img{width:100%;height:100%;object-fit:cover;object-position:68% 60%;transition:opacity .9s ease}
+.hero .shot.day img{opacity:0}
+.hero[data-light="day"] .shot.day img{opacity:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,25,30,.5) 0%,rgba(20,25,30,0) 16%),linear-gradient(90deg,rgba(20,25,30,.78) 0%,rgba(20,25,30,.45) 38%,rgba(20,25,30,0) 62%),linear-gradient(0deg,rgba(20,25,30,.7) 0%,rgba(20,25,30,0) 40%);pointer-events:none}
+.hero .inner{position:relative;z-index:1;width:100%;max-width:1600px;margin:0 auto;padding:0 var(--gut) clamp(32px,7vh,72px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px}
+.hero h1{font-size:clamp(56px,min(8.6vw,14.5vh),160px);line-height:.84;letter-spacing:-.01em;color:#fff;max-width:7.5ch}
+.hero .lede{font-size:clamp(17px,1.35vw,20px);line-height:1.6;color:#e7e5df;max-width:40ch;margin:22px 0 28px}
 .hero .acts{display:flex;flex-wrap:wrap;gap:12px}
+.hero .btn{background:var(--brass);border-color:var(--brass);color:var(--dusk)}
+.hero .btn:hover{background:#fff;border-color:#fff;color:var(--dusk)}
+.hero .btn.line{background:transparent;border-color:#ffffffb0;color:#fff}
+.hero .btn.line:hover{background:#fff;color:var(--dusk);border-color:#fff}
+.light{display:flex;border:1.5px solid #ffffff80;align-self:end}
+.light button{all:unset;cursor:pointer;padding:10px 16px;font:700 17px/1 var(--display);color:#e7e5df;min-height:24px}
+.light button[aria-pressed="true"]{background:#fff;color:var(--dusk)}
+.light button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+@media (max-width:760px){
+  .hero{display:block;min-height:0;padding-top:min(62svh,560px)}
+  .hero .shot{bottom:auto;height:min(62svh,560px)}
+  .hero .shot img{object-position:71% 45%}
+  .hero::after{bottom:auto;height:min(62svh,560px);background:linear-gradient(180deg,rgba(20,25,30,.6) 0%,rgba(20,25,30,0) 22%),linear-gradient(0deg,var(--dusk) 0%,rgba(38,48,58,0) 30%)}
+  .hero .inner{grid-template-columns:1fr;padding-top:4px;padding-bottom:40px}
+  .hero h1{font-size:clamp(52px,15vw,84px)}
+  .light{justify-self:start}
+}
+
+/* ---------- section scaffolding ---------- */
+.sec{padding:clamp(64px,10vw,140px) 0;scroll-margin-top:60px}
+.sec h2{font-size:clamp(46px,6.4vw,104px);margin-bottom:20px}
+.sec .intro{font-size:clamp(18px,1.3vw,20px);max-width:48ch;margin-bottom:0}
+.wide{max-width:1600px;margin:0 auto;padding:0 var(--gut)}
+
+/* ---------- floor by floor: the picture stays while the floors scroll past ---------- */
+.story{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(32px,5vw,96px);margin-top:clamp(36px,5vw,64px)}
+.stage{position:sticky;top:76px;height:calc(100svh - 110px);max-height:900px}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease;background:var(--lime-2)}
+.stage img.on{opacity:1}
+.stage .tag{position:absolute;left:16px;bottom:16px;background:var(--steel);color:var(--lime);font:700 18px/1 var(--display);padding:8px 12px;z-index:1}
+.steps{padding-bottom:20vh}
+.step{min-height:78svh;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--steel);padding:28px 0}
+.step:first-child{min-height:60svh;justify-content:flex-start}
+.step .lv{font:600 17px/1 var(--display);color:var(--teak);margin-bottom:10px}
+.step h3{font-size:clamp(44px,4.6vw,76px);margin-bottom:16px}
+.step p{font-size:18px;color:var(--steel);max-width:40ch}
+.step .pic{display:none}
+.rooms{list-style:none;margin:8px 0 0;padding:0;font-size:17px;max-width:460px}
+.rooms li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dotted color-mix(in srgb,var(--steel) 35%,transparent)}
+.rooms span{color:var(--stone);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:900px){
+  .story{grid-template-columns:1fr}
+  .stage{display:none}
+  .step,.step:first-child{min-height:0;padding:28px 0 40px}
+  .step .pic{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;margin-bottom:22px;background:var(--lime-2)}
+  .steps{padding-bottom:0}
+}
+
+/* ---------- the front, drawn: the elevation with its real dimensions ---------- */
+.drawn{background:var(--lime-2)}
+.drawn .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(32px,6vw,120px);align-items:center}
 .elev{position:relative;padding-left:118px;padding-top:34px;margin:0}
-.elev img{width:100%;height:auto;aspect-ratio:540/1070;object-fit:cover;background:var(--lime-2)}
+.elev img{width:100%;aspect-ratio:540/1070;object-fit:cover}
 .elev .dim{position:absolute;top:0;left:calc(118px + (100% - 118px)*.133);right:calc((100% - 118px)*.137)}
+.elev .dim b{background:var(--lime-2)}
 .elev .levels{position:absolute;left:0;top:34px;bottom:0;width:112px}
 .elev .levels li{position:absolute;left:0;right:0;transform:translateY(-100%);padding-bottom:4px;border-bottom:1px solid var(--steel);flex-wrap:wrap;gap:2px 8px}
 .elev .levels li::before{display:none}
 .elev .levels small{width:100%;order:-1}
-@media (max-width:860px){
-  .hero{grid-template-columns:1fr}
-  .hero .copy{order:2}
-  .elev{max-width:440px;width:100%;padding-left:96px}
-  .elev .levels{width:90px} .elev .dim{left:calc(96px + (100% - 96px)*.133);right:calc((100% - 96px)*.137)}
-}
+.mat{list-style:none;padding:0;margin:28px 0 0}
+.mat li{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--steel) 20%,transparent)}
+.mat i{width:28px;height:28px;display:block;margin-top:3px}
+.mat b{font:700 22px/1.1 var(--display);display:block}
+.mat span{color:var(--stone);font-size:16px}
+@media (max-width:900px){.drawn .grid{grid-template-columns:1fr}.elev{max-width:440px;padding-left:96px}.elev .levels{width:90px}.elev .dim{left:calc(96px + (100% - 96px)*.133);right:calc((100% - 96px)*.137)}}
 
-.sec{padding:clamp(56px,9vw,120px) 0;scroll-margin-top:60px}
-.sec h2{font-size:clamp(44px,6.4vw,96px);margin-bottom:20px}
-.sec .intro{font-size:19px;max-width:52ch;margin-bottom:clamp(28px,4vw,48px)}
-.shade{background:var(--lime-2)}
+/* ---------- inside: full-bleed living room, caption on the picture ---------- */
+.bleed{position:relative;min-height:min(92svh,1000px);display:flex;align-items:flex-end;color:#fff}
+.bleed img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.bleed::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,25,30,.72),rgba(20,25,30,0) 45%)}
+.bleed .cap{position:relative;z-index:1;max-width:1600px;width:100%;margin:0 auto;padding:0 var(--gut) clamp(28px,6vh,64px)}
+.bleed h2{color:#fff;font-size:clamp(46px,6.4vw,104px);margin-bottom:12px}
+.bleed p{color:#e7e5df;font-size:18px;max-width:46ch;margin:0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:center}
+.pair img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.pair h3{font-size:clamp(40px,4.4vw,72px);margin-bottom:16px}
+.pair p{font-size:18px;max-width:42ch}
+@media (max-width:760px){.pair{grid-template-columns:1fr}.bleed img{object-position:62% 60%}}
 
-/* floors sit on one shared floor line, stilt to bedrooms, read left to right like going upstairs */
-.floors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);align-items:start}
-.floor figure{margin:0}
-.floor img{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--lime)}
-.floor .lv{margin:18px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--steel);font:600 16px/1 var(--display)}
-.floor h3{font-size:clamp(30px,3vw,40px);margin-bottom:6px}
-.rooms{list-style:none;margin:0;padding:0;font-size:16px}
-.rooms li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dotted color-mix(in srgb,var(--steel) 30%,transparent)}
-.rooms span{color:var(--stone);font-variant-numeric:tabular-nums;white-space:nowrap}
-@media (max-width:860px){
-  .floors{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(80vw,340px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin-right:calc(-1 * var(--gut));padding-right:var(--gut)}
-  .floor{scroll-snap-align:start}
-}
+/* ---------- 3D invitation ---------- */
+.three{background:var(--dusk);color:var(--dusk-ink)}
+.three .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(32px,5vw,96px);align-items:center}
+.three h2{color:#fff}
+.three p,.three li{color:#c9ccc8;font-size:18px}
+.three ul{padding-left:20px;margin:0 0 30px}
+.three .btn{background:var(--brass);border-color:var(--brass);color:var(--dusk)}
+.three .btn:hover{background:#fff;border-color:#fff}
+.poster{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#1d252d}
+.poster img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;transition:transform .6s ease}
+.poster:hover img{transform:scale(1.03)}
+.poster b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--brass);color:var(--dusk);font:700 22px/1 var(--display);padding:16px 24px}
+@media (max-width:900px){.three .grid{grid-template-columns:1fr}}
 
-/* dusk band: the only dark moment, leading into the 3D model */
-.dusk{background:var(--dusk);color:var(--dusk-ink)}
-.dusk .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.dusk img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 35%}
-.dusk h2{color:#fff}
-.dusk p,.dusk ul{color:#c9ccc8}
-.dusk ul{margin:0 0 30px;padding-left:20px}
-.dusk li{margin:4px 0}
-.dusk .btn{background:var(--brass);border-color:var(--brass);color:var(--dusk)}
-.dusk .btn:hover{background:#fff;border-color:#fff}
-@media (max-width:860px){.dusk .grid{grid-template-columns:1fr}}
-
-/* inside: two big pictures, unequal, with plain captions */
-.inside{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:end}
-.inside figure{margin:0}
-.inside img{width:100%;aspect-ratio:3/4;object-fit:cover}
-.inside figcaption{padding-top:12px;font-size:16px;color:var(--stone);max-width:44ch}
-.inside figcaption b{display:block;font:700 26px/1.1 var(--display);color:var(--steel);margin-bottom:4px}
-@media (max-width:700px){.inside{grid-template-columns:1fr}}
-
-/* the plot drawn to scale */
-.plot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+/* ---------- plot and pictures ---------- */
+.plot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,120px);align-items:center}
 .plot svg{width:100%;max-width:400px;height:auto;justify-self:center}
 .plot svg text{font-family:var(--display);font-weight:600;fill:var(--steel)}
 .facts{list-style:none;padding:0;margin:0}
-.facts li{padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--steel) 20%,transparent)}
-.facts b{font:700 24px/1.1 var(--display);display:block;margin-bottom:2px}
-@media (max-width:860px){.plot{grid-template-columns:1fr}.plot svg{max-width:300px}}
-
-.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
-.more a{text-decoration:none;color:var(--stone);font-size:15px}
-.more a:hover{color:var(--steel)}
-.more img{aspect-ratio:3/4;object-fit:cover;width:100%;margin-bottom:8px}
-@media (max-width:560px){.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.facts li{padding:16px 0;border-bottom:1px solid color-mix(in srgb,var(--steel) 20%,transparent);font-size:17px}
+.facts b{font:700 26px/1.1 var(--display);display:block;margin-bottom:4px}
+@media (max-width:900px){.plot{grid-template-columns:1fr}.plot svg{max-width:300px}}
+.gal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(8px,1.2vw,18px);margin-top:clamp(32px,4vw,56px)}
+.gal a{position:relative;display:block;overflow:hidden;color:#fff;text-decoration:none}
+.gal img{width:100%;height:100%;object-fit:cover}
+.gal span{position:absolute;left:12px;bottom:10px;font:700 18px/1 var(--display);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.gal .a{grid-column:span 7;aspect-ratio:16/10}.gal .b{grid-column:span 5}.gal .b img{position:absolute;inset:0}
+.gal .c{grid-column:span 4;aspect-ratio:3/4}
+@media (max-width:760px){.gal .a,.gal .b{grid-column:span 12;aspect-ratio:4/3}.gal .c{grid-column:span 6}}
 </style>
 </head>
 <body>
-<header class="bar">
+<header class="bar over" id="bar">
   <a class="name" href="index.html">ANSARI HOUSE</a>
   <nav aria-label="Main">
     <a href="index.html" aria-current="page">Home</a>
@@ -94,75 +149,126 @@
 </header>
 
 <main>
-<section class="wrap hero">
-  <div class="copy">
-    <h1>A house fifteen feet wide.</h1>
-    <p class="lede">Stilt parking, an open family floor and two bedrooms with their own bathrooms, on a 15&nbsp;×&nbsp;31&nbsp;ft plot in Pune. A door at the back of the stair joins it to the family’s existing house.</p>
-    <div class="acts">
-      <a class="btn" href="model.html">Walk around in 3D</a>
+<section class="hero" id="hero" data-light="dusk" aria-label="Ansari House on its street">
+  <div class="shot"><img src="renders/web/hero_dusk.jpg" width="2400" height="1350" alt="Ansari House on its street at dusk: the family floor lit up behind the balcony plants, the name in brass over the stilt."></div>
+  <div class="shot day"><img src="renders/web/hero_day.jpg" width="2400" height="1350" alt="Ansari House on its street by day, between two neighbouring houses." loading="lazy"></div>
+  <div class="inner">
+    <div>
+      <h1>A house fifteen feet wide.</h1>
+      <p class="lede">Stilt parking, an open family floor and two bedrooms with their own bathrooms, on a 15&nbsp;×&nbsp;31&nbsp;ft plot in Pune. A door at the back of the stair joins it to the family’s existing house.</p>
+      <div class="acts">
+        <a class="btn" href="model.html">Walk around in 3D</a>
+        <a class="btn line" href="#floors">See each floor</a>
+      </div>
+    </div>
+    <div class="light" role="group" aria-label="Light">
+      <button type="button" data-l="day" aria-pressed="false">Day</button>
+      <button type="button" data-l="dusk" aria-pressed="true">Evening</button>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="floors">
+  <div class="wide">
+    <h2>Floor by floor</h2>
+    <p class="intro">The stair runs across the back on every floor, so the front of each floor is free for rooms. Columns stand in the same place from the footing to the roof.</p>
+    <div class="story">
+      <div class="stage" aria-hidden="true">
+        <img class="on" data-f="0" src="renders/web/cut_stilt-crop.jpg" alt="">
+        <img data-f="1" src="renders/web/cut_first-crop.jpg" alt="" loading="lazy">
+        <img data-f="2" src="renders/web/cut_second-crop.jpg" alt="" loading="lazy">
+        <span class="tag" id="tag">+0.18 m</span>
+      </div>
+      <div class="steps">
+        <article class="step" data-f="0" data-l="+0.18 m">
+          <img class="pic" src="renders/web/cut_stilt-crop.jpg" loading="lazy" alt="Stilt floor from above: the car parked in front, bikes and guest WC behind.">
+          <div class="lv">+0.18 m</div>
+          <h3>Stilt</h3>
+          <p>The car parks nose to the road with room to open its doors. A walkway on the left leads past it to the stair and the door into the existing house.</p>
+          <ul class="rooms">
+            <li>Car parking <span>10′0″ × 16′0″</span></li>
+            <li>Walkway to the stair <span>3′6″ wide</span></li>
+            <li>Two-wheeler parking <span>4′6″ × 4′3″</span></li>
+            <li>Guest WC <span>4′0″ × 4′3″</span></li>
+            <li>Door to the existing house <span>back left</span></li>
+          </ul>
+        </article>
+        <article class="step" data-f="1" data-l="+3.18 m">
+          <img class="pic" src="renders/web/cut_first-crop.jpg" loading="lazy" alt="First floor from above: balcony, living room, dining table, kitchen behind a black glass sliding wall.">
+          <div class="lv">+3.18 m</div>
+          <h3>Family floor</h3>
+          <p>Living, dining and kitchen in one line, 21′3″ from the balcony doors to the kitchen wall. Slide the black glass wall shut and the kitchen disappears.</p>
+          <ul class="rooms">
+            <li>Living <span>13′6″ × 8′6″</span></li>
+            <li>Dining <span>9′11″ × 6′2″</span></li>
+            <li>Kitchen, behind black glass <span>9′11″ × 6′5″</span></li>
+            <li>Powder room <span>3′4″ × 3′9″</span></li>
+            <li>Balcony <span>13′6″ × 2′3″</span></li>
+          </ul>
+        </article>
+        <article class="step" data-f="2" data-l="+6.18 m">
+          <img class="pic" src="renders/web/cut_second-crop.jpg" loading="lazy" alt="Second floor from above: front bedroom, two bathrooms in the middle, back bedroom with a desk.">
+          <div class="lv">+6.18 m</div>
+          <h3>Bedrooms</h3>
+          <p>Two bedrooms, each with its own bathroom behind a sliding door. Skylights over both bathrooms bring in daylight and fresh air from the roof.</p>
+          <ul class="rooms">
+            <li>Bedroom 1 <span>13′6″ × 10′0″</span></li>
+            <li>Bedroom 2 <span>10′3″ × 9′0″</span></li>
+            <li>Bathroom for each <span>5′0″ × 3′9″</span></li>
+            <li>Corridor <span>3′0″ wide</span></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bleed" aria-labelledby="hin">
+  <img src="renders/web/living.jpg" loading="lazy" alt="Living room with a cream L-sofa, leather lounge chair and ceiling fan; the dining table and kitchen behind.">
+  <div class="cap">
+    <h2 id="hin">Inside</h2>
+    <p>A cream L-sofa along the wall keeps the middle of the room open. The dining table sits under a single pendant, with the kitchen just behind.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wide pair">
+    <img src="renders/web/bedroom.jpg" loading="lazy" alt="Front bedroom with a double bed against a walnut slatted wall, side tables and hanging lamps.">
+    <div>
+      <h3>Front bedroom</h3>
+      <p>13′6″ wide, with the bed against a walnut slatted wall and a lamp hanging on each side. The window sits behind teak fins, so the street can’t see in.</p>
       <a class="btn line" href="ansari-house-15x31.html">See the plans</a>
     </div>
   </div>
-  <figure class="elev" aria-label="Front of the house, with its width and floor levels marked">
-    <div class="dim" aria-hidden="true"><i></i><i></i><b>15′-0″</b></div>
-    <ol class="levels" aria-label="Floor levels">
-      <li style="top:24.8%"><small>Open roof</small>+9.18 m</li>
-      <li style="top:48.6%"><small>Bedrooms</small>+6.18 m</li>
-      <li style="top:72.4%"><small>Family floor</small>+3.18 m</li>
-      <li style="top:96.7%"><small>Stilt</small>+0.18 m</li>
-    </ol>
-    <img src="renders/web/hero-facade.jpg" width="540" height="1070" alt="The front of Ansari House: stone pier, grey plastered bedroom floor with teak fins, a balcony with plants, black slatted gate and a teak pergola on the roof.">
-  </figure>
 </section>
 
-<section class="sec shade" id="floors">
-  <div class="wrap">
-    <h2>Floor by floor</h2>
-    <p class="intro">The stair runs across the back on every floor, so the front of each floor is free for rooms. Columns stand in the same place from the footing to the roof.</p>
-    <div class="floors">
-      <article class="floor">
-        <figure><img src="renders/web/cut_stilt-crop.jpg" width="900" height="1200" loading="lazy" alt="Stilt floor from above: the car parked in front, bikes and guest WC behind."></figure>
-        <div class="lv">+0.18 m</div>
-        <h3>Stilt</h3>
-        <ul class="rooms">
-          <li>Car parking <span>10′0″ × 16′0″</span></li>
-          <li>Walkway to the stair <span>3′6″ wide</span></li>
-          <li>Two-wheeler parking <span>4′6″ × 4′3″</span></li>
-          <li>Guest WC <span>4′0″ × 4′3″</span></li>
-          <li>Door to the existing house <span>back left</span></li>
-        </ul>
-      </article>
-      <article class="floor">
-        <figure><img src="renders/web/cut_first-crop.jpg" width="900" height="1200" loading="lazy" alt="First floor from above: balcony, living room, dining table, kitchen behind a black glass sliding wall."></figure>
-        <div class="lv">+3.18 m</div>
-        <h3>Family floor</h3>
-        <ul class="rooms">
-          <li>Living <span>13′6″ × 8′6″</span></li>
-          <li>Dining <span>9′11″ × 6′2″</span></li>
-          <li>Kitchen, behind black glass <span>9′11″ × 6′5″</span></li>
-          <li>Powder room <span>3′4″ × 3′9″</span></li>
-          <li>Balcony <span>13′6″ × 2′3″</span></li>
-        </ul>
-      </article>
-      <article class="floor">
-        <figure><img src="renders/web/cut_second-crop.jpg" width="900" height="1200" loading="lazy" alt="Second floor from above: front bedroom, two bathrooms in the middle, back bedroom with a desk."></figure>
-        <div class="lv">+6.18 m</div>
-        <h3>Bedrooms</h3>
-        <ul class="rooms">
-          <li>Bedroom 1 <span>13′6″ × 10′0″</span></li>
-          <li>Bedroom 2 <span>10′3″ × 9′0″</span></li>
-          <li>Bathroom for each <span>5′0″ × 3′9″</span></li>
-          <li>Corridor <span>3′0″ wide</span></li>
-          <li>Bathroom doors <span>sliding</span></li>
-        </ul>
-      </article>
+<section class="sec drawn" aria-labelledby="hfront">
+  <div class="wide grid">
+    <div>
+      <h2 id="hfront">The front</h2>
+      <p class="intro">Fifteen feet of frontage, four levels, built from a few honest materials.</p>
+      <ul class="mat">
+        <li><i style="background:#8d7f6e"></i><div><b>Stacked stone pier</b><span>Runs the full height on the left and carries the wall lights.</span></div></li>
+        <li><i style="background:#85552F"></i><div><b>Teak fins</b><span>Screen the front bedroom window; the room sees out, the street doesn’t see in.</span></div></li>
+        <li><i style="background:#9a9c9e"></i><div><b>Grey lime plaster</b><span>Frames the bedroom floor as one solid block.</span></div></li>
+        <li><i style="background:#B5914A"></i><div><b>Brass name letters</b><span>Over the stilt, lit at night.</span></div></li>
+      </ul>
     </div>
+    <figure class="elev" aria-label="Front of the house with its width and floor levels marked">
+      <div class="dim" aria-hidden="true"><i></i><i></i><b>15′-0″</b></div>
+      <ol class="levels" aria-label="Floor levels">
+        <li style="top:24.8%"><small>Open roof</small>+9.18 m</li>
+        <li style="top:48.6%"><small>Bedrooms</small>+6.18 m</li>
+        <li style="top:72.4%"><small>Family floor</small>+3.18 m</li>
+        <li style="top:96.7%"><small>Stilt</small>+0.18 m</li>
+      </ol>
+      <img src="renders/web/hero-facade.jpg" width="540" height="1070" loading="lazy" alt="The front of Ansari House, straight on.">
+    </figure>
   </div>
 </section>
 
-<section class="sec dusk" aria-labelledby="h3d">
-  <div class="wrap grid">
-    <img src="renders/web/dusk-wide.jpg" width="1200" height="1200" loading="lazy" alt="Ansari House at dusk with the living room lit and the name in brass.">
+<section class="sec three" aria-labelledby="h3d">
+  <div class="wide grid">
     <div>
       <h2 id="h3d">Turn it around. Look inside.</h2>
       <p>The 3D model is the same house as these pictures, with the same furniture, materials and car.</p>
@@ -173,27 +279,15 @@
       </ul>
       <a class="btn" href="model.html">Open the 3D model</a>
     </div>
+    <a class="poster" href="model.html" aria-label="Open the 3D model">
+      <img src="renders/web/cut_first.jpg" loading="lazy" alt="">
+      <b>Open in 3D</b>
+    </a>
   </div>
 </section>
 
-<section class="sec" id="inside">
-  <div class="wrap">
-    <h2>Inside</h2>
-    <div class="inside">
-      <figure>
-        <img src="renders/web/living.jpg" width="1200" height="1600" loading="lazy" alt="Living room with a cream L-sofa, leather lounge chair and ceiling fan, the dining table and kitchen behind.">
-        <figcaption><b>Living, dining, kitchen</b>One open room, 21′3″ deep from the balcony doors to the kitchen wall. Close the black glass slider and the kitchen is out of sight.</figcaption>
-      </figure>
-      <figure>
-        <img src="renders/web/bedroom.jpg" width="1200" height="1600" loading="lazy" alt="Front bedroom with a double bed against a walnut slatted wall, side tables and lamps.">
-        <figcaption><b>Front bedroom</b>13′6″ wide, with a solid front wall and a window behind teak fins, so the street can’t see in.</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<section class="sec shade" id="plot">
-  <div class="wrap plot">
+<section class="sec" id="plot">
+  <div class="wide plot">
     <svg viewBox="0 0 230 404" role="img" aria-label="Plot plan: 15 feet on the road, 31 feet deep, existing house behind, connecting door at the back left.">
       <rect x="40" y="20" width="150" height="38" fill="#c3c5be"/>
       <text x="115" y="44" text-anchor="middle" font-size="14">Existing house</text>
@@ -221,17 +315,16 @@
   </div>
 </section>
 
-<section class="sec" id="pictures">
-  <div class="wrap">
+<section class="sec drawn" id="pictures">
+  <div class="wide">
     <h2>All pictures</h2>
     <p class="intro">Tap a picture to open it full size.</p>
-    <div class="more">
-      <a href="renders/street.png"><img src="renders/web/street.jpg" loading="lazy" alt="Street view of the house">Street view</a>
-      <a href="renders/front.png"><img src="renders/web/front.jpg" loading="lazy" alt="Straight-on front view">Front</a>
-      <a href="renders/front_evening.png"><img src="renders/web/front_evening.jpg" loading="lazy" alt="Front at dusk">Front at dusk</a>
-      <a href="renders/living.png"><img src="renders/web/living.jpg" loading="lazy" alt="Living and dining">Living and dining</a>
-      <a href="renders/bedroom.png"><img src="renders/web/bedroom.jpg" loading="lazy" alt="Front bedroom">Front bedroom</a>
-      <a href="renders/cut_stilt.png"><img src="renders/web/cut_stilt.jpg" loading="lazy" alt="Stilt parking from above">Stilt parking</a>
+    <div class="gal">
+      <a class="a" href="renders/hero_day.png"><img src="renders/web/hero_day.jpg" loading="lazy" alt="The street by day"><span>The street by day</span></a>
+      <a class="b" href="renders/street.png"><img src="renders/web/street.jpg" loading="lazy" alt="Street view from the footpath"><span>From the footpath</span></a>
+      <a class="c" href="renders/front_evening.png"><img src="renders/web/front_evening.jpg" loading="lazy" alt="Front at dusk"><span>Front at dusk</span></a>
+      <a class="c" href="renders/living.png"><img src="renders/web/living.jpg" loading="lazy" alt="Living and dining"><span>Living and dining</span></a>
+      <a class="c" href="renders/bedroom.png"><img src="renders/web/bedroom.jpg" loading="lazy" alt="Front bedroom"><span>Front bedroom</span></a>
     </div>
   </div>
 </section>
@@ -243,5 +336,33 @@
     <p>Other versions: <a href="tour.html">15 × 30 tour</a>, <a href="photos.html">15 × 30 photos</a>, <a href="ansari-house.html">15 × 30 plans</a>, <a href="second-floor-options.html">second floor options</a>, <a href="jaali-house.html">older 20 × 25 concept</a>.</p>
   </div>
 </footer>
+
+<script>
+// top bar: transparent over the hero, solid after
+const bar = document.getElementById('bar');
+const onScroll = () => bar.classList.toggle('solid', scrollY > innerHeight * 0.6);
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+// hero light switch
+const hero = document.getElementById('hero');
+document.querySelectorAll('.light button').forEach(b => b.addEventListener('click', () => {
+  hero.dataset.light = b.dataset.l;
+  document.querySelectorAll('.light button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+
+// floor by floor: swap the pinned picture as each floor scrolls into view
+const imgs = document.querySelectorAll('.stage img'), tag = document.getElementById('tag');
+const steps = [...document.querySelectorAll('.step')]; let cur = null, ticking = false;
+function pick() {
+  ticking = false;
+  const mid = innerHeight / 2;
+  let best = steps[0];
+  for (const s of steps) if (s.getBoundingClientRect().top < mid) best = s;
+  if (best === cur) return; cur = best;
+  imgs.forEach(i => i.classList.toggle('on', i.dataset.f === best.dataset.f));
+  tag.textContent = best.dataset.l;
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(pick); } }, { passive: true }); pick();
+</script>
 </body>
 </html>
