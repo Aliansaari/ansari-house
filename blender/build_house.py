@@ -163,6 +163,9 @@ def mk():
     M['nb2'], nt, p = bsdf_mat('Neighbour B', srgb('#a9a399'), 0.9)[0:3]; add_noise_bump(nt, p, 20, 0.1)
     M['nbwin'] = bsdf_mat('Neighbour window', srgb('#1e2a30'), 0.1, 0.4)[0]
     M['tank'] = bsdf_mat('Water tank', srgb('#1c1d1f'), 0.5)[0]
+    M['nbframe'] = bsdf_mat('Window frame', srgb('#26282a'), 0.45, 0.3)[0]
+    M['shutter'] = bsdf_mat('Shutter', srgb('#6b6e70'), 0.45, 0.6)[0]
+    M['winlit'] = bsdf_mat('Lit window', srgb('#20262b'), 0.1, 0.2, 0, 1.45, 0, (1, .78, .5), 0.0)[0]
     M['rug'], nt, p = bsdf_mat('Rug', srgb('#9a8f80'), 1.0)[0:3]; color_var(nt, p, srgb('#8e8374'), srgb('#a89d8c'), 30, 2)
     M['curtain'] = bsdf_mat('Curtain', srgb('#e6dfd2'), 0.95, 0, 0.15)[0]
 mk()
@@ -807,12 +810,29 @@ def context():
     boxm(-40, f(-4.3), 45, 0, 0, .14, M['paver'], 'footpath'); boxm(-40, f(-4.3) - .12, 45, f(-4.3), 0, .16, M['kerb'], 'kerb')
     boxm(-40, 0, 45, 30, -.02, 0, M['kerb'], 'ground')
     def nb(X1, X2, h, m, floors):
+        # an ordinary Pune row house: framed windows with sunshades, a balcony rail, a shutter at street level
         boxm(X1, 0, X2, 12, 0, h, m, 'neighbour')
+        wdt = X2 - X1
+        boxm(X1 + .3, -.05, X2 - .3, 0, .05, 2.6, M['shutter'], 'nbshutter')
+        boxm(X1 + .2, -.25, X2 - .2, 0, 2.75, 2.9, M['ext'], 'nbslab')
         for k in range(1, floors):
             z = k * 3.0
-            boxm(X1 + .4, -.6, X2 - .4, 0, z - .15, z, M['ext'], 'nbslab')
-            boxm(X1 + .8, -.02, X2 - .8, 0, z + .9, z + 2.1, M['nbwin'], 'nbwin')
+            n = max(1, int((wdt - .8) / 2.3))
+            for j in range(n):
+                cx = X1 + wdt * (j + .5) / n; ww = 1.25
+                lit = random.random() < .55
+                boxm(cx - ww / 2, -.08, cx + ww / 2, 0, z + .8, z + 2.2, M['nbframe'], 'nbwin')
+                boxm(cx - ww / 2 + .06, -.09, cx + ww / 2 - .06, -.02, z + .86, z + 2.14, M['winlit'] if lit else M['nbwin'], 'nbwin')
+                boxm(cx - .02, -.1, cx + .02, -.08, z + .86, z + 2.14, M['nbframe'], 'nbwin')
+                boxm(cx - ww / 2 - .15, -.45, cx + ww / 2 + .15, 0, z + 2.3, z + 2.38, M['ext'], 'nbslab')
+            if k == 1:
+                boxm(X1 + .3, -.9, X2 - .3, 0, z - .12, z, M['ext'], 'nbslab')
+                boxm(X1 + .3, -.92, X2 - .3, -.88, z + .95, z + 1.0, M['nbframe'], 'nbwin')
+                for q in range(int((wdt - .6) / .12)):
+                    xq = X1 + .35 + q * .12
+                    boxm(xq, -.915, xq + .02, -.895, z, z + .95, M['nbframe'], 'nbwin')
         boxm(X1, 0, X2, 12, h, h + .9, m, 'nbparapet')
+        boxm(X1 - .05, -.06, X2 + .05, 0, h + .9, h + .96, M['ext'], 'nbparapet')
     nb(-7.5, -.02, 9.2, M['nb1'], 3); nb(f(15) + .02, f(15) + 7, 7.4, M['nb2'], 2)
     nb(-15, -7.6, 6.2, M['nb2'], 2); nb(f(15) + 7.1, f(15) + 14, 9.3, M['nb1'], 3)
     boxm(0, f(31), f(15), f(31) + 9, 0, 9.0, M['nb1'], 'existinghouse')
@@ -907,8 +927,9 @@ def camera(loc, target, lens=24, shift_x=0.0, shift_y=0.0, level=True):
 def evening_mode():
     M['cove'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 8
     M['brass'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 2
+    M['winlit'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.9
     for ob in SC.objects:
-        if ob.type == 'LIGHT' and ob.name.startswith('washer'): ob.data.energy = 120
+        if ob.type == 'LIGHT' and ob.name.startswith('washer'): ob.data.energy = 260
         if ob.type == 'LIGHT' and ob.name.startswith('roomlight'): ob.data.energy *= 1.6
 
 # ---------------------------------------------------------------- web export (GLB for the 3D viewer)
@@ -1007,6 +1028,10 @@ if VIEW in ('front', 'front_evening'):
     camera((CX, -13.5, 1.65), (CX, 5, 1.65), 26, 0, 0.23)
 elif VIEW == 'street':
     build(); world(False); camera((-4.0, -12.0, 1.65), (CX + .3, 2, 1.65), 28, 0.0, 0.24, True)
+elif VIEW in ('hero_dusk', 'hero_day'):
+    build(); world(VIEW == 'hero_dusk')
+    if VIEW == 'hero_dusk': evening_mode()
+    camera((-6.0, -15.5, 1.6), (-3.6, 4, 1.6), 20, 0, 0.12, True)
 elif VIEW == 'aerial':
     build(); world(False); camera((14, -16, 20), (CX, f(14), 4), 30, 0, 0, False)
 elif VIEW in ('cut_stilt', 'cut_first', 'cut_second'):
