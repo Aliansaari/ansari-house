@@ -128,7 +128,7 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 <section class="band"><div class="wrap">
   <h2>Area schedule</h2>
   <div class="scroll"><table id="sched"></table></div>
-  <p class="mute" style="font-size:13px;margin-top:8px">Carpet area is the clear floor inside walls. Built-up area counts walls, balconies and the stair. Levels above road: stilt +0.18 m, first +3.18 m, second +6.18 m, roof +9.18 m.</p>
+  <p class="mute" style="font-size:13px;margin-top:8px">Carpet area is the clear floor inside walls. Built-up area counts walls, balconies and the stair. Levels above road: stilt +0′7″, first +10′5″, second +20′3″, roof +30′1″.</p>
 </div></section>
 
 <section class="band shade"><div class="wrap cols">
@@ -175,28 +175,28 @@ const BW=[[5.25,24,14.25,24.25],[5.25,27.2,11,27.3,'rail']];
 const STR={n:'Stair',k:'stair',r:[5.25,24.25,14.25,30.25]},LOB={n:'Stair lobby',sh:'Lobby',k:'live',r:[.75,24.25,5.25,30.25]};
 const LNK={r:[1.5,30.25,4.5,31],t:'link',dir:-1},DCT=[13.5,14,14.25,14.75];
 const FLOORS=[
- {tab:'Stilt',name:'Stilt floor, +0.18 m',sub:'Car parking, entry path, guest WC, bikes and the main link door.',
+ {tab:'Stilt',name:'Stilt floor, +0′7″',sub:'Car parking, entry path, guest WC, bikes and the main link door.',
   rooms:[{n:'Entry path',sh:'Path',k:'serv',r:[.75,.25,4.25,16.25]},{n:'Car parking',sh:'Parking',k:'serv',r:[4.25,.25,14.25,16.25]},{n:'Passage',k:'serv',r:[.75,16.25,14.25,19.5]},{n:'',k:'serv',r:[.75,19.5,5.25,24]},{n:'Bikes / store',sh:'Bikes',k:'serv',r:[5.5,19.75,10,24]},{n:'Guest WC',sh:'WC',k:'wet',r:[10.25,19.75,14.25,24]},STR,LOB],
   walls:[...SIDE,...BW,[.75,0,4,.25,'gate'],[4,0,4.25,.45],[4.25,0,14.25,.25,'gate'],[5.5,19.5,14.25,19.75],[5.25,19.5,5.5,24],[10,19.75,10.25,24],DCT],
   ops:[{r:[10.75,19.5,13.25,19.75],t:'d',dir:1},{r:[6,19.5,9.5,19.75],t:'o'},LNK],
   furn:[{car:[6.4,.9,12.4,15.6]},{r:[6.4,20.3,7.4,23.5],rx:.4},{r:[8.4,20.3,9.4,23.5],rx:.4},{r:[12,22.2,13.6,24],rx:.6},{r:[10.25,20,11.6,21.2]}],
   labels:[[12.6,27.2,'Store under landing']],
   notes:['Car bay 10\'0" × 16\'0": fits a car up to about 4.6 m long, with room to open the driver\'s door.','The small gate opens onto a path along the left wall that runs straight to the stair lobby at the back-left.','The stair lobby has the main door into your existing house, at the back-left corner.','Guest WC and bike store sit behind the car; the water pump goes in the store under the stair landing.']},
- {tab:'First',name:'First floor, +3.18 m',sub:'Living opens fully to the balcony; a black glass sliding wall closes the kitchen off when you want privacy.',
+ {tab:'First',name:'First floor, +10′5″',sub:'Living opens fully to the balcony; a black glass sliding wall closes the kitchen off when you want privacy.',
   rooms:[{n:'Balcony',k:'out',r:[.75,.25,14.25,2.5]},{n:'Living',k:'live',r:[.75,2.75,14.25,11.25]},{n:'Powder room',sh:'Powder',k:'wet',r:[.75,11.5,4.08,15.25]},{n:'Dining',k:'live',r:[4.33,11.25,14.25,17.4]},{n:'',k:'live',r:[.75,11.25,4.33,11.5]},{n:'',k:'live',r:[.75,15.5,4.33,24]},{n:'Kitchen',k:'serv',r:[4.33,17.6,14.25,24]},STR,LOB],
   walls:[...SIDE,...BW,[.75,2.5,14.25,2.75,'glass'],[.75,0,14.25,.25,'rail'],[.75,11.25,4.08,11.5],[4.08,11.5,4.33,15.25],[.75,15.25,4.33,15.5],[4.08,17.4,14.25,17.6,'bglass'],[4.08,17.6,4.33,24],DCT],
   ops:[{r:[.9,2.5,14.1,2.75],t:'s'},{r:[4.08,12,4.33,14.5],t:'p'},{r:[6.5,24,12.5,24.25],t:'w'},LNK],
   furn:[{r:[.75,3.4,3.1,10.4],rx:.4},{r:[3.1,8.3,6.6,10.4],rx:.4},{r:[4.3,4.6,7.1,7.4],rx:.3},{r:[13.4,3.6,14.25,9.6]},{r:[.9,.35,14.1,.95],pl:1},{r:[6.3,12.4,11.5,15.2],rx:.2},{r:[13.25,14.9,14.25,17.2]},{r:[4.33,22,14.25,24]},{r:[12.25,17.6,14.25,22]},{r:[5.9,18.4,10.4,19.8],rx:.15},{r:[4.33,20.25,6.2,22]},{r:[1.1,13.5,2.6,15.25],rx:.6},{r:[2.7,11.5,4.08,12.6]}],
   labels:[[2.5,20,'Walkway'],[9.2,17.05,'Black glass sliding wall']],
   notes:['A black-framed, tinted glass sliding wall (four panels) runs across the front of the kitchen. Close it to keep cooking smells, noise and mess out of sight; slide it fully to one side to make living, dining and kitchen one open room.','The living room opens fully onto the balcony through full-width folding glass doors, so on a good day the whole front of the house opens up.','The kitchen (9\'11" × 6\'5") has an L-shaped counter, a breakfast island, a tall fridge unit and a chimney ducted out; the dining area has a 4-seater table and a slim crockery unit on the side wall.','The walkway from the stair lobby runs beside the kitchen, so family and guests can come and go without opening the kitchen; the powder room has a sliding door.']},
- {tab:'Second',name:'Second floor, +6.18 m',sub:'Two bedrooms with regular doors, each with its own bathroom behind a sliding door.',
+ {tab:'Second',name:'Second floor, +20′3″',sub:'Two bedrooms with regular doors, each with its own bathroom behind a sliding door.',
   rooms:[{n:'Bedroom 1',sh:'Bed 1',k:'sleep',r:[.75,.75,14.25,10.75]},{n:'Corridor',k:'live',r:[.75,11,3.75,24]},{n:'Bath 2 (bedroom 2)',sh:'Bath 2',k:'wet',r:[4,11,9,14.75]},{n:'Bath 1 (bedroom 1)',sh:'Bath 1',k:'wet',r:[9.25,11,14.25,14.75]},{n:'Bedroom 2',sh:'Bed 2',k:'sleep',r:[4,15,14.25,24]},STR,LOB],
   walls:[...SIDE,...BW,[4,24,5.25,24.25],[.75,.25,14.25,.75],[.75,10.75,14.25,11],[3.75,11,4,24],[9,11,9.25,14.75],[4,14.75,14.25,15],DCT],
   ops:[{r:[2,.25,13,.75],t:'w'},{r:[1,10.75,3.5,11],t:'d',dir:-1},{r:[10,10.75,12.5,11],t:'p'},{r:[5,14.75,7.5,15],t:'p'},{r:[3.75,16,4,18.5],t:'d',dir:1},{r:[6.5,24,12.5,24.25],t:'w'}],
   furn:[{r:[7.75,2,14.25,7],rx:.2},{r:[6.6,2.2,7.6,3.4]},{r:[6.6,5.6,7.6,6.8]},{r:[.75,1,2.75,7.75]},{r:[3.4,1,6.4,2.4]},{r:[9.25,13.15,10.85,14.75],rx:.6},{r:[11.1,13.45,12.5,14.75]},{r:[12.5,11,14.25,13.6]},{r:[4,11,6.35,13.6]},{r:[7.4,11,9,12.6],rx:.6},{r:[6.55,13.45,7.95,14.75]},{r:[7.75,16.25,14.25,21.25],rx:.2},{r:[6.6,16.45,7.6,17.65]},{r:[4,21,6,24]},{r:[7.8,22.4,11.4,24]}],
   labels:[],
   notes:['Bedroom 1 is 13\'6" × 10\'0" (12.5 m²) across the front: queen bed against the side wall, a 7 ft wardrobe and a dresser, and an 11 ft wide window to the road.','Bedroom 2 is 10\'3" × 9\'0" (8.6 m²) at the back: queen bed, wardrobe and study desk, with a window into the glass-roofed stairwell.','Both bedrooms have regular hinged doors from the corridor. Each bathroom (5\'0" × 3\'9", WC, basin and shower, roof skylight) opens off its bedroom through a sliding door.','The corridor is 3\'0" wide and the stair has two 3\'0" flights (6\'0" deep in all).']},
- {tab:'Roof',name:'Roof, +9.18 m',sub:'Left open for now: terrace, drying area, stair cabin and water tank.',down:1,
+ {tab:'Roof',name:'Roof, +30′1″',sub:'Left open for now: terrace, drying area, stair cabin and water tank.',down:1,
   rooms:[{n:'Open terrace',sh:'Terrace',k:'out',r:[.75,.25,14.25,15]},{n:'Drying area',sh:'Drying',k:'out',r:[.75,15.25,14.25,24]},STR,LOB],
   walls:[[0,0,.75,24,'para'],[14.25,0,15,24,'para'],[.75,0,14.25,.25,'para'],[0,24,.75,31],[14.25,24,15,31],[0,30.25,15,31],...BW,[.75,24,5.25,24.25],[5,24.25,5.25,27.2,'rail'],DCT,[4.5,11.25,8.5,14.5,'glass'],[9.75,11.25,13.75,14.5,'glass']],
   ops:[{r:[1.25,24,4.25,24.25],t:'d',dir:-1}],
