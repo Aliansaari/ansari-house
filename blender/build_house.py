@@ -205,6 +205,7 @@ def pbr(name, tex, size_m, tint=None, rough_add=0.0, nstr=1.0, rot=0.0, coat=0.0
         nt.links.new(dif.outputs['Color'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], p.inputs['Normal'])
     return m
 
+PBR_INFO = {}
 def use_real_textures():
     T = {
         'ext':     ('white_plaster_02', 2.5, (0.95, 0.93, 0.89), 0.0, 0.3),
@@ -231,8 +232,10 @@ def use_real_textures():
     for k, v in T.items():
         tex, size, tint, ra, ns = v[:5]
         m = pbr('PBR ' + k, tex, size, tint, ra, ns, gray=(len(v) > 5 and v[5]))
-        if m: M[k] = m
-    if 'oak' in M: M['ward'] = pbr('PBR wardrobe', 'oak_veneer_01', 1.8, (1.1, 1.05, 0.98), 0.0, 0.3) or M['ward']
+        if m: M[k] = m; PBR_INFO[m.name] = (tex, size, tint, bool(len(v) > 5 and v[5]))
+    if 'oak' in M:
+        M['ward'] = pbr('PBR wardrobe', 'oak_veneer_01', 1.8, (1.1, 1.05, 0.98), 0.0, 0.3) or M['ward']
+        PBR_INFO[M['ward'].name] = ('oak_veneer_01', 1.8, (1.1, 1.05, 0.98), False)
 use_real_textures()
 
 def shadow_clear_glass():
@@ -820,10 +823,18 @@ def context():
     CUR.pop(0)
 
 # ---------------------------------------------------------------- build
+def group(name, before):
+    e = bpy.data.objects.new(name, None); CUR[0].objects.link(e)
+    for o in bpy.data.objects:
+        if o.name not in before and o.parent is None and o is not e: o.parent = e
+
 def build(upto=3, cut_floor=None, cut_h=1.3, with_context=True, with_facade=True):
+    b0 = set(bpy.data.objects.keys())
     if with_context: context()
-    boxm(0, 0, f(15), f(31), 0, G0, M['kota'], 'plinth')
+    group('context', b0)
     for i in range(upto + 1):
+        bf = set(bpy.data.objects.keys())
+        if i == 0: boxm(0, 0, f(15), f(31), 0, G0, M['kota'], 'plinth')
         L = LV[i]; top = L + H - SLAB
         cut = (L + cut_h) if i == cut_floor else None
         if i > 0:
@@ -848,7 +859,10 @@ def build(upto=3, cut_floor=None, cut_h=1.3, with_context=True, with_facade=True
                 if max(zs) > cut and ob.parent is None and ob.rotation_euler.x == 0 and ob.rotation_euler.y == 0 and tuple(ob.scale) == (1, 1, 1) and tuple(ob.location) == (0, 0, 0):
                     for v in ob.data.vertices:
                         if v.co.z > cut: v.co.z = cut
+        group('floor_%d' % i, bf)
+    bf = set(bpy.data.objects.keys())
     if with_facade and upto == 3: facade()
+    group('facade', bf)
 
 # ---------------------------------------------------------------- views
 def world(evening=False):
@@ -897,6 +911,95 @@ def evening_mode():
         if ob.type == 'LIGHT' and ob.name.startswith('washer'): ob.data.energy = 120
         if ob.type == 'LIGHT' and ob.name.startswith('roomlight'): ob.data.energy *= 1.6
 
+# ---------------------------------------------------------------- web export (GLB for the 3D viewer)
+def export_web(out):
+    import numpy as np
+    tmp = os.path.join(os.path.dirname(os.path.abspath(out)), '_tex')
+    os.makedirs(tmp, exist_ok=True)
+    # drop what the viewer does not need: neighbours, the existing house, lights
+    for o in list(bpy.data.objects):
+        if o.type == 'LIGHT' or o.name.startswith(('neighbour', 'nbslab', 'nbwin', 'nbparapet', 'existinghouse', 'lane', 'washer')):
+            bpy.data.objects.remove(o)
+    # text -> mesh
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in [o for o in bpy.data.objects if o.type == 'FONT']:
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); n = bpy.data.objects.new(o.name + '_mesh', me)
+        n.matrix_world = o.matrix_world.copy(); n.parent = o.parent
+        if n.parent: n.matrix_parent_inverse = o.parent.matrix_world.inverted()
+        for c in o.users_collection: c.objects.link(n)
+        bpy.data.objects.remove(o)
+    # bake each photo texture (tint included) into a 1k image and rebuild the material for glTF
+    size_of = {}
+    def load_small(fp, px, data=False):
+        im = bpy.data.images.load(fp)
+        if data: im.colorspace_settings.name = 'Non-Color'
+        im.pixels[0]; im.scale(px, px); return im
+    for mname, (tex, size, tint, gray) in PBR_INFO.items():
+        m = bpy.data.materials.get(mname)
+        if not m: continue
+        d = os.path.join(ASSETS, 'textures', tex); size_of[mname] = size
+        im = load_small(os.path.join(d, 'diff.jpg'), 1024)
+        a = np.array(im.pixels[:], dtype=np.float32).reshape(-1, 4)
+        if gray: a[:, :3] = (a[:, :3] @ np.array([.299, .587, .114], dtype=np.float32))[:, None]
+        if tint: a[:, :3] *= np.array(tint, dtype=np.float32) ** (1 / 2.2)
+        a = np.clip(a, 0, 1); im.pixels[:] = a.ravel()
+        im.name = 'bake_' + mname.replace(' ', '_'); im.filepath_raw = os.path.join(tmp, im.name + '.jpg'); im.file_format = 'JPEG'; im.save()
+        rough = 0.6
+        if os.path.exists(os.path.join(d, 'rough.jpg')):
+            r_ = load_small(os.path.join(d, 'rough.jpg'), 16); rough = float(np.array(r_.pixels[:]).reshape(-1, 4)[:, 0].mean()); bpy.data.images.remove(r_)
+        nt = m.node_tree; nt.nodes.clear()
+        out_ = nt.nodes.new('ShaderNodeOutputMaterial'); p = nt.nodes.new('ShaderNodeBsdfPrincipled')
+        nt.links.new(p.outputs['BSDF'], out_.inputs['Surface'])
+        t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; nt.links.new(t.outputs['Color'], p.inputs['Base Color'])
+        p.inputs['Roughness'].default_value = rough
+        if os.path.exists(os.path.join(d, 'nor.jpg')):
+            nimg = load_small(os.path.join(d, 'nor.jpg'), 512, True)
+            nimg.name = 'nor_' + mname.replace(' ', '_'); nimg.filepath_raw = os.path.join(tmp, nimg.name + '.jpg'); nimg.file_format = 'JPEG'; nimg.save()
+            tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = nimg
+            nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 0.6
+            nt.links.new(tn.outputs['Color'], nm.inputs['Color']); nt.links.new(nm.outputs['Normal'], p.inputs['Normal'])
+    # procedural materials: keep their base colour, drop node effects glTF cannot carry
+    for m in bpy.data.materials:
+        if m.name in PBR_INFO or not m.use_nodes: continue
+        p = m.node_tree.nodes.get('Principled BSDF')
+        if not p: continue
+        for k in ('Base Color', 'Normal', 'Roughness'):
+            for l in list(p.inputs[k].links):
+                if l.from_node.type != 'TEX_IMAGE' and l.from_node.type != 'NORMAL_MAP': m.node_tree.links.remove(l)
+    # world-space box UVs for our own meshes (models keep their own UVs)
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or o.data.uv_layers: continue
+        me = o.data
+        if me.users > 1: o.data = me = me.copy()
+        mw = o.matrix_world; rot = mw.to_3x3()
+        sz = size_of.get(me.materials[0].name, 1.0) if me.materials and me.materials[0] else 1.0
+        uv = me.uv_layers.new(name='UVMap')
+        for poly in me.polygons:
+            n = (rot @ poly.normal); ax = max(range(3), key=lambda i: abs(n[i]))
+            for li in poly.loop_indices:
+                c = mw @ me.vertices[me.loops[li].vertex_index].co
+                u, v = ((c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y))
+                uv.data[li].uv = (u / sz, v / sz)
+    # shrink model textures for phones
+    for im in list(bpy.data.images):
+        if im.name.startswith(('bake_', 'nor_')) or im.type != 'IMAGE' or not im.has_data and not im.filepath: continue
+        try:
+            w_, h_ = im.size
+            if max(w_, h_) > 512: im.scale(max(1, w_ * 512 // max(w_, h_)), max(1, h_ * 512 // max(w_, h_)))
+        except Exception as e: print('scale skipped', im.name, e)
+    kw = dict(filepath=os.path.abspath(out), export_format='GLB', export_apply=True, export_lights=False, export_cameras=False,
+              export_image_format='JPEG', export_image_quality=80, export_draco_mesh_compression_enable=True,
+              export_draco_mesh_compression_level=6, export_yup=True)
+    for _ in range(4):
+        try:
+            bpy.ops.export_scene.gltf(**kw); break
+        except TypeError as e:
+            bad = [k for k in list(kw) if k in str(e)]
+            print('export arg dropped', bad, e)
+            if not bad: raise
+            for k in bad: kw.pop(k)
+    print('EXPORTED', out, os.path.getsize(out) // 1024, 'KB')
+
 CX = f(7.5)
 if VIEW in ('front', 'front_evening'):
     build(); world(VIEW == 'front_evening')
@@ -917,6 +1020,8 @@ elif VIEW == 'living':
 elif VIEW == 'bedroom':
     build(); world(False)
     camera((f(2.6), f(9.6), LV[2] + 1.5), (f(12), f(2.5), LV[2] + 1.0), 16, 0, 0, True)
+elif VIEW == 'export':
+    build(); export_web(OUT); sys.exit(0)
 
 # ---------------------------------------------------------------- render settings
 r = SC.render; r.resolution_x, r.resolution_y = RES; r.resolution_percentage = 100

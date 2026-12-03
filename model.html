@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ansari House in 3D</title>
+<meta name="theme-color" content="#26303A">
+<link rel="stylesheet" href="site.css">
+<style>
+html,body{height:100%}
+body{background:var(--dusk);color:var(--dusk-ink);overflow:hidden;display:flex;flex-direction:column}
+.bar{position:relative}
+#stage{position:relative;flex:1;min-height:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+
+/* the level ladder: pick a floor like reading levels off an elevation */
+.ladder{position:absolute;right:clamp(12px,2.4vw,32px);top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:6px 8px 10px;display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--dusk) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ladder button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr;align-items:end;gap:0 10px;min-width:176px;padding:10px 12px 8px;color:#aeb6bd;border-bottom:1px solid #ffffff2e;font:600 15px/1 var(--display)}
+.ladder button small{grid-column:1/-1;font:400 14px/1.3 var(--text);color:#8d969e;margin-bottom:4px}
+.ladder button span{font:700 24px/1 var(--display);color:inherit;letter-spacing:.01em}.ladder em{font-style:normal}
+.ladder button:hover{color:#fff}
+.ladder button[aria-pressed="true"]{color:#fff;border-bottom:2px solid var(--brass)}
+.ladder button[aria-pressed="true"] small{color:var(--brass)}
+.ladder button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+/* room list for the chosen floor */
+.rooms{position:absolute;left:clamp(12px,2.4vw,32px);bottom:clamp(76px,9vh,96px);width:min(300px,calc(100% - 24px));background:color-mix(in srgb,var(--dusk) 86%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:14px 16px 10px;border-left:2px solid var(--brass)}
+.rooms[hidden]{display:none}
+.rooms h2{font-size:30px;color:#fff;margin-bottom:6px}
+.rooms ul{list-style:none;margin:0;padding:0;font-size:15px}
+.rooms li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dotted #ffffff30;color:#d5d8d4}
+.rooms li span{color:#9aa3aa;white-space:nowrap}
+
+/* tools: light and reset */
+.tools{position:absolute;left:clamp(12px,2.4vw,32px);bottom:clamp(14px,2.4vh,28px);display:flex;gap:8px;flex-wrap:wrap}
+.tools button{all:unset;cursor:pointer;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;font:700 18px/1 var(--display);color:var(--dusk-ink);border:1.5px solid #ffffff55;background:color-mix(in srgb,var(--dusk) 90%,transparent)}
+.tools button:hover{border-color:#fff;color:#fff}
+.tools button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--dusk)}
+.tools button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.hint{position:absolute;right:clamp(12px,2.4vw,32px);bottom:clamp(14px,2.4vh,28px);margin:0;font-size:14px;color:#b9c0c6;max-width:32ch;padding:8px 12px;background:color-mix(in srgb,var(--dusk) 88%,transparent)}
+
+/* loading: a dimension line that fills from left to right */
+.load{position:absolute;inset:0;display:grid;place-items:center;background:var(--dusk);transition:opacity .5s}
+.load.done{opacity:0;pointer-events:none}
+.load div{width:min(360px,70vw)}
+.load .dim{color:var(--dusk-ink)}
+.load .dim b{background:var(--dusk)}
+.load .fill{height:2px;background:var(--brass);width:0;margin-top:14px;transition:width .2s}
+.load p{margin:14px 0 0;color:#9aa3aa;font-size:15px}
+
+@media (max-width:700px){
+  .ladder{top:auto;bottom:66px;right:0;left:0;transform:none;flex-direction:row-reverse;justify-content:space-between;padding:0 8px;background:color-mix(in srgb,var(--dusk) 88%,transparent)}
+  .ladder button{min-width:0;flex:1;padding:8px 4px 6px;grid-template-columns:1fr;text-align:center}
+  .ladder button small{font-size:12px;margin:0 0 3px}
+  .ladder button span{font-size:17px}
+  .ladder button em{display:none}
+  .rooms{top:12px;bottom:auto;left:12px;padding:10px 12px 6px}
+  .rooms h2{font-size:24px}
+  .rooms li{font-size:14px;padding:3px 0}
+  .tools{bottom:12px;left:8px;right:8px}
+  .tools button{flex:1;justify-content:center;padding:0 8px;font-size:16px}
+  .hint{display:none}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header class="bar dark">
+  <a class="name" href="index.html">ANSARI HOUSE</a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="model.html" aria-current="page">3D model</a>
+    <a href="ansari-house-15x31.html">Plans</a>
+    <a href="index.html#pictures">Pictures</a>
+  </nav>
+</header>
+
+<main id="stage">
+  <ol class="ladder" aria-label="Show a floor">
+    <li><button type="button" data-floor="all" aria-pressed="true"><small>Outside</small><span>Whole house</span></button></li>
+    <li><button type="button" data-floor="3" aria-pressed="false"><small>+9.18 m</small><span>Roof</span></button></li>
+    <li><button type="button" data-floor="2" aria-pressed="false"><small>+6.18 m</small><span>Bedrooms</span></button></li>
+    <li><button type="button" data-floor="1" aria-pressed="false"><small>+3.18 m</small><span>Family<em> floor</em></span></button></li>
+    <li><button type="button" data-floor="0" aria-pressed="false"><small>+0.18 m</small><span>Stilt</span></button></li>
+  </ol>
+  <aside class="rooms" id="rooms" hidden aria-live="polite"></aside>
+  <div class="tools">
+    <button type="button" id="light" aria-pressed="false">Evening light</button>
+    <button type="button" id="reset">Reset view</button>
+  </div>
+  <p class="hint">Drag to turn. Scroll or pinch to zoom. Right-drag or two fingers to move.</p>
+  <div class="load" id="load" role="status">
+    <div>
+      <div class="dim" aria-hidden="true"><i></i><i></i><b>15′-0″</b></div>
+      <div class="fill" id="fill"></div>
+      <p id="loadtext">Loading the house</p>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const FT = 0.3048, LV = [0.18, 3.18, 6.18, 9.18];
+const P = (x, y, z) => new THREE.Vector3(x * FT, z, -y * FT);   // plan feet (x, y) + height m -> scene
+const ROOMS = {
+  0: ['Stilt', [['Car parking', '10′0″ × 16′0″'], ['Walkway to the stair', '3′6″ wide'], ['Two-wheelers', '4′6″ × 4′3″'], ['Guest WC', '4′0″ × 4′3″'], ['Door to existing house', 'back left']]],
+  1: ['Family floor', [['Living', '13′6″ × 8′6″'], ['Dining', '9′11″ × 6′2″'], ['Kitchen', '9′11″ × 6′5″'], ['Powder room', '3′4″ × 3′9″'], ['Balcony', '13′6″ × 2′3″']]],
+  2: ['Bedrooms', [['Bedroom 1', '13′6″ × 10′0″'], ['Bedroom 2', '10′3″ × 9′0″'], ['Bathroom 1', '5′0″ × 3′9″'], ['Bathroom 2', '5′0″ × 3′9″'], ['Corridor', '3′0″ wide']]],
+  3: ['Open roof', [['Open terrace', '13′6″ × 14′9″'], ['Drying area', '13′6″ × 8′9″'], ['Stair cabin', 'with water tank'], ['Bathroom skylights', '2']]],
+};
+const mobile = matchMedia('(max-width:700px)').matches || navigator.maxTouchPoints > 1;
+
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.75));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(mobile ? 50 : 38, 1, 0.1, 400);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 2; controls.maxDistance = 60;
+
+const sun = new THREE.DirectionalLight(0xfff3e4, 2.6);
+sun.position.copy(P(-30, -40, 30)); sun.target.position.copy(P(7.5, 15, 0));
+sun.castShadow = true; sun.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 14, bottom: -6, near: 1, far: 120 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xdfe8f0, 0x8a8478, 0.9); scene.add(hemi);
+
+// evening: warm lights in the rooms, used only at night
+const night = new THREE.Group(); night.visible = false; scene.add(night);
+[[7.5, 7, 1], [9, 14.5, 1], [9, 21, 1], [7.5, 5.8, 2], [9, 19.5, 2], [7.5, 13, 2], [3, 27, 0], [9, 10, 0], [2.3, 20, 1]].forEach(([x, y, f]) => {
+  const l = new THREE.PointLight(0xffc98a, 5, 7, 1.6); l.position.copy(P(x, y, LV[f] + 2.4)); night.add(l);
+});
+const washer = new THREE.SpotLight(0xffc27a, 30, 14, 0.5, 0.6, 1.4); washer.position.copy(P(.4, -1, 9)); washer.target.position.copy(P(.4, 0, 0)); night.add(washer, washer.target);
+
+const sky = { day: new THREE.Color('#c9d3da'), night: new THREE.Color('#26303A') };
+scene.background = sky.day;
+scene.fog = new THREE.Fog(sky.day, 45, 140);
+
+let house, groups = {}, emissive = [];
+const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4);
+
+const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+const loader = new GLTFLoader().setDRACOLoader(draco);
+const fill = document.getElementById('fill'), loadtext = document.getElementById('loadtext');
+loader.load('site3d/ansari-house.glb', (g) => {
+  house = g.scene; scene.add(house);
+  house.traverse((o) => {
+    if (/^(floor_\d|facade|context)$/.test(o.name)) groups[o.name] = o;
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    mats.forEach((m) => {
+      m.clippingPlanes = [clip]; m.clipShadows = true;
+      if (m.transmission > 0) {                     // real glass is too heavy for phones: thin tinted panes instead
+        const dark = m.color.getHSL({}).l < 0.25;
+        m.transmission = 0; m.transparent = true; m.opacity = dark ? 0.72 : 0.18; m.depthWrite = false; m.roughness = 0.05; m.metalness = 0;
+        o.castShadow = false;
+      }
+      if (m.emissive && m.emissiveIntensity > 0 && m.emissive.getHex() !== 0) { m.userData.e0 = m.emissiveIntensity; emissive.push(m); }
+    });
+  });
+  document.getElementById('load').classList.add('done');
+  frame('all', false); render();
+}, (e) => {
+  const mb = (e.loaded / 1048576).toFixed(1);
+  if (e.total) { fill.style.width = (100 * e.loaded / e.total) + '%'; loadtext.textContent = `Loading the house, ${Math.round(100 * e.loaded / e.total)}%`; }
+  else loadtext.textContent = `Loading the house, ${mb} MB`;
+}, (err) => { console.error(err); loadtext.textContent = 'The 3D model could not load. Check your connection and reload the page.'; });
+
+// camera moves that answer a button press
+let tween = null;
+function frame(which, animate = true) {
+  const t = which === 'all' ? P(7.5, 14, 4.5) : P(7.5, 13, LV[which]);
+  const c = which === 'all' ? P(-24, -52, 13) : P(18, -16, LV[which] + 15);
+  if (mobile) c.sub(t).multiplyScalar(1.25).add(t);
+  if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c); controls.target.copy(t); controls.update(); render(); return; }
+  tween = { t0: performance.now(), dur: 900, fromC: camera.position.clone(), fromT: controls.target.clone(), c, t };
+  render();
+}
+function showFloor(which) {
+  clip.constant = which === 'all' ? 1e4 : (which === 3 ? LV[3] + 1.6 : LV[which] + 1.45);
+  for (const [k, g] of Object.entries(groups)) {
+    const m = /^floor_(\d)$/.exec(k);
+    if (m) g.visible = which === 'all' || +m[1] <= which;
+    if (k === 'facade') g.visible = which === 'all' || which === 3;
+  }
+  const r = document.getElementById('rooms');
+  if (which === 'all') { r.hidden = true; }
+  else {
+    const [name, list] = ROOMS[which];
+    r.innerHTML = `<h2>${name}</h2><ul>${list.map(([a, b]) => `<li>${a}<span>${b}</span></li>`).join('')}</ul>`;
+    r.hidden = false;
+  }
+  frame(which);
+}
+document.querySelectorAll('.ladder button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.ladder button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  showFloor(b.dataset.floor === 'all' ? 'all' : +b.dataset.floor);
+}));
+
+const lightBtn = document.getElementById('light');
+lightBtn.addEventListener('click', () => {
+  const eve = lightBtn.getAttribute('aria-pressed') !== 'true';
+  lightBtn.setAttribute('aria-pressed', String(eve));
+  lightBtn.textContent = eve ? 'Day light' : 'Evening light';
+  night.visible = eve;
+  sun.intensity = eve ? 0.15 : 2.6; sun.color.set(eve ? 0x9fb3d9 : 0xfff3e4);
+  hemi.intensity = eve ? 0.25 : 0.9; hemi.color.set(eve ? 0x55657a : 0xdfe8f0);
+  scene.environmentIntensity = eve ? 0.12 : 0.55;
+  scene.background = eve ? sky.night : sky.day; scene.fog.color = scene.background;
+  emissive.forEach((m) => { m.emissiveIntensity = (m.userData.e0 || 1) * (eve ? 6 : 1); });
+  render();
+});
+document.getElementById('reset').addEventListener('click', () => {
+  document.querySelector('.ladder [data-floor="all"]').click();
+});
+
+// render only when something changes: saves phone batteries
+let needs = true;
+function render() { needs = true; }
+controls.addEventListener('change', render);
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); render();
+}
+new ResizeObserver(resize).observe(stage); resize();
+renderer.setAnimationLoop((now) => {
+  if (tween) {
+    let k = Math.min(1, (now - tween.t0) / tween.dur); k = 1 - Math.pow(1 - k, 3);
+    camera.position.lerpVectors(tween.fromC, tween.c, k); controls.target.lerpVectors(tween.fromT, tween.t, k);
+    if (k >= 1) tween = null; needs = true;
+  }
+  if (controls.update()) needs = true;
+  if (needs) { renderer.render(scene, camera); needs = false; }
+});
+</script>
+</body>
+</html>

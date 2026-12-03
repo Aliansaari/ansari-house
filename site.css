@@ -1,0 +1,63 @@
+/* Ansari House: shared styles. Palette taken from the facade's own materials. */
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap');
+
+:root{
+  --lime:#E3E4DF;      /* lime-washed concrete: page */
+  --lime-2:#D6D8D1;    /* shaded concrete: panels */
+  --steel:#23272B;     /* graphite steel: text, lines */
+  --stone:#6E6A62;     /* stone: secondary text */
+  --teak:#85552F;      /* teak fins: links, emphasis */
+  --brass:#B5914A;     /* brass letters: active state only */
+  --dusk:#26303A;      /* dusk sky: dark bands, 3D */
+  --dusk-ink:#E6E3DA;
+  --display:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;
+  --text:"Source Serif 4",Georgia,serif;
+  --gut:clamp(18px,4.2vw,56px);
+  --max:1280px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--lime);color:var(--steel);font:400 17px/1.65 var(--text);font-optical-sizing:auto}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--teak);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--steel)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:.92;letter-spacing:-.005em;margin:0;text-wrap:balance}
+p{margin:0 0 1em;max-width:62ch}
+
+/* top bar: the house name like the brass letters on the fascia */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px var(--gut);background:color-mix(in srgb,var(--lime) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid color-mix(in srgb,var(--steel) 14%,transparent)}
+.bar .name{font:700 22px/1 var(--display);color:var(--steel);text-decoration:none;letter-spacing:.06em;margin-right:auto}
+.bar nav{display:flex;gap:clamp(12px,2.4vw,28px)}
+.bar nav a{font:500 18px/1 var(--display);color:var(--stone);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.bar nav a:hover{color:var(--steel)}
+.bar nav a[aria-current]{color:var(--steel);border-color:var(--brass)}
+.bar.dark{background:color-mix(in srgb,var(--dusk) 82%,transparent);border-color:#ffffff1f}
+.bar.dark .name{color:var(--dusk-ink)} .bar.dark nav a{color:#aab2ba} .bar.dark nav a[aria-current],.bar.dark nav a:hover{color:var(--dusk-ink)}
+@media (max-width:560px){.bar{flex-wrap:wrap;gap:6px 16px;padding-top:10px;padding-bottom:8px}.bar nav{width:100%;justify-content:space-between}.bar nav a{font-size:17px}}
+
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+
+/* buttons: solid steel plate and an outlined one */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;font:700 19px/1 var(--display);letter-spacing:.02em;text-decoration:none;border:2px solid var(--steel);color:var(--lime);background:var(--steel);border-radius:2px}
+.btn:hover{background:var(--teak);border-color:var(--teak);color:#fff}
+.btn.line{background:transparent;color:var(--steel)}
+.btn.line:hover{background:var(--steel);color:var(--lime);border-color:var(--steel)}
+
+/* architectural dimension line: real sizes, drawn like on a drawing */
+.dim{position:relative;height:22px;font:600 15px/1 var(--display);color:var(--steel)}
+.dim::before{content:"";position:absolute;left:0;right:0;top:11px;border-top:1px solid currentColor}
+.dim i{position:absolute;top:4px;width:1px;height:15px;background:currentColor;transform:skewX(-45deg)}
+.dim i:first-child{left:0} .dim i:last-of-type{right:0}
+.dim b{position:absolute;left:50%;top:0;transform:translateX(-50%);background:var(--lime);padding:0 8px;font-weight:600}
+
+/* level ladder: floor levels in metres like an elevation drawing */
+.levels{list-style:none;margin:0;padding:0}
+.levels li{display:flex;align-items:center;gap:8px;font:600 15px/1 var(--display);color:var(--steel)}
+.levels li::before{content:"";width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid currentColor}
+.levels small{font:400 14px/1 var(--text);color:var(--stone)}
+
+.foot{padding:48px var(--gut) 56px;border-top:1px solid color-mix(in srgb,var(--steel) 16%,transparent);color:var(--stone);font-size:15px}
+.foot .wrap{padding:0;display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

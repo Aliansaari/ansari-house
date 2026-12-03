@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ansari House 15×31 plan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<title>Plans: Ansari House, 15 × 31 ft</title>
+<meta name="theme-color" content="#E3E4DF">
+<link rel="stylesheet" href="site.css">
 <style>
 /* VOICE work: an architect's floor-plan sheet for a narrow family house
    IDEA a printed plan set: one large measured plan per floor with its room schedule beside it
@@ -13,34 +13,36 @@
    COLOUR white sheet, graphite ink, terracotta accent for the link door, room tints by use
    TYPE Archivo Narrow 700 for titles + Archivo for text
    LAYOUT title and key figures, then tabs with plan left and schedule right; phone stacks plan above schedule */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141618);--ink:light-dark(#1a1d20,#ebe8e3);--mute:light-dark(#5b6166,#a4a8ac);--rule:light-dark(#dcd9d3,#34373b);--wall:light-dark(#1d2024,#e4e0d9);--terra:light-dark(#bf522a,#e27a50);--sage:light-dark(#6f9a69,#86b080);--glass:light-dark(#9fc6da,#4f7f98);--ok:light-dark(#2e7d4f,#6cc48f);--warn:light-dark(#a86a00,#e0a640);--live:light-dark(#f8efe5,#2b2520);--sleep:light-dark(#e7eef7,#1f2631);--wet:light-dark(#dbefee,#1a2c2c);--serv:light-dark(#efefed,#232528);--out:light-dark(#e5f0e0,#1c2a1c);--stair:light-dark(#f3f1ec,#202224);--void:light-dark(#d5e8f0,#1d3440);--panel:light-dark(#f6f5f2,#1c1e21)}
+:root{color-scheme:light;--bg:#E3E4DF;--ink:#23272B;--mute:#5f5b54;--rule:#c4c6bf;--wall:#23272B;--terra:#85552F;--sage:light-dark(#6f9a69,#86b080);--glass:light-dark(#9fc6da,#4f7f98);--ok:light-dark(#2e7d4f,#6cc48f);--warn:light-dark(#a86a00,#e0a640);--live:light-dark(#f8efe5,#2b2520);--sleep:light-dark(#e7eef7,#1f2631);--wet:light-dark(#dbefee,#1a2c2c);--serv:light-dark(#efefed,#232528);--out:light-dark(#e5f0e0,#1c2a1c);--stair:light-dark(#f3f1ec,#202224);--void:light-dark(#d5e8f0,#1d3440);--panel:#D6D8D1}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--text);overflow-x:clip}
+.wrap{padding:0}
 .band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
-h1,h2,h3{font-family:"Archivo Narrow",Archivo,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,5vw,52px)}
-h2{font-size:clamp(26px,3vw,34px);margin-bottom:10px}
-h3{font-size:19px;margin-bottom:6px}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.005em;line-height:.95;margin:0}
+h1{font-size:clamp(52px,8vw,112px)}
+h2{font-size:clamp(38px,4.6vw,64px);margin-bottom:14px}
+h3{font-size:26px;margin-bottom:6px;font-weight:700}
 p{margin:0 0 12px;max-width:72ch}
 .mute{color:var(--mute)}
 .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 40px;align-items:end}
 .lede{font-size:17px;margin-top:12px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));border-top:1px solid var(--rule)}
 .figs div{padding:10px 12px 8px 0;border-bottom:1px solid var(--rule)}
-.figs b{display:block;font:700 25px/1.1 "Archivo Narrow",sans-serif;white-space:nowrap}
+.figs b{display:block;font:700 30px/1.1 var(--display);white-space:nowrap}
 .figs span{font-size:13px;color:var(--mute)}
 .note{font-size:14px;color:var(--mute);margin-top:12px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px}
-.tabs button{font:600 15px Archivo,sans-serif;padding:10px 16px;min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.tabs button{font:700 19px/1 var(--display);letter-spacing:.02em;padding:10px 18px;min-height:46px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer}
 .tabs button:hover{border-color:var(--ink)}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tabs button:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+.tabs button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .plans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
 .fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 svg text{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
-.plan{aspect-ratio:.56;max-height:960px;border:1px solid var(--rule);background:var(--bg);margin:0 auto;max-width:560px}
-.side{position:sticky;top:12px}
+.plan{aspect-ratio:.56;max-height:960px;border:1px solid var(--ink);background:#F2F2EE;margin:0 auto;max-width:560px}
+.plan svg text{stroke:#F2F2EE}
+.side{position:sticky;top:76px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:600;color:var(--mute);font-size:13px}
@@ -56,17 +58,26 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .cols ul{padding-left:18px;margin:0}
 .scroll{overflow-x:auto}
 .shade{background:var(--panel)}
-.foot{font-size:13px;color:var(--mute);border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.foot{font-size:14px;color:var(--mute);border-top:2px solid var(--ink);padding:14px 0 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 @media(max-width:860px){.top,.plans{grid-template-columns:minmax(0,1fr)}.side{position:static}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.figs b{font-size:21px}h1{font-size:34px}.lede{font-size:16px}.tabs button{flex:1 1 0;padding:10px 6px}
 .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600;font-size:12px;text-align:left;white-space:nowrap}.stack td:first-child{font-weight:600;justify-content:flex-start;font-size:15px}.stack td:first-child::before{content:none}}
 </style>
 </head>
 <body>
+<header class="bar">
+  <a class="name" href="index.html">ANSARI HOUSE</a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="model.html">3D model</a>
+    <a href="ansari-house-15x31.html" aria-current="page">Plans</a>
+    <a href="index.html#pictures">Pictures</a>
+  </nav>
+</header>
 
 <section class="band"><div class="wrap top">
   <div>
-    <h1>Ansari House<br>15 × 31 ft, stilt + 2</h1>
+    <h1>Plans, floor by floor</h1>
     <p class="lede">Floor plans for the 15 × 31 ft plot. Car parking at stilt level; an open living, dining and kitchen floor; two bedrooms on the second floor, each with its own bathroom; and an open roof terrace. The stair runs across the back wall, and its lobby at the back-left has the door into your existing house.</p>
   </div>
   <div class="figs">
@@ -78,7 +89,7 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
     <div><b>2 link doors</b><span>stilt + first floor</span></div>
   </div>
 </div>
-<div class="wrap"><p class="note">Assumed: sizes in feet, the 15 ft side faces the road, both side walls touch neighbours and the back wall touches your existing house. Plans only; the 3D model and elevation come next once you approve the layout.</p></div>
+<div class="wrap"><p class="note">Assumed: sizes in feet, the 15 ft side faces the road, both side walls touch neighbours and the back wall touches your existing house. See the same house <a href="model.html">in 3D</a> and in <a href="index.html#pictures">photo-real pictures</a>.</p></div>
 </section>
 
 <section class="band shade"><div class="wrap">
