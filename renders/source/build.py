@@ -1177,11 +1177,11 @@ def turntable(n, res, samples, start=0):
         if o.type == 'CAMERA' or o.name.startswith('sun'): bpy.data.objects.remove(o)
     setup_world('day'); set_interior(False)
     for k in range(start, n):
-        a = math.radians(-80 + 160 * k / (n - 1))
+        a = math.radians(-60 + 120 * k / (n - 1))
         for o in list(bpy.data.objects):
             if o.type == 'CAMERA': bpy.data.objects.remove(o)
         pos = (7.5 + 72 * math.sin(a), 12 - 72 * math.cos(a), 58)
-        camera(pos, (7.5, 13, 17), 32, 0)
+        camera(pos, (7.5, 12, 20), 34, 0)
         render('t%02d' % k, res, samples, -.3)
         print('turn', k, flush=True)
 

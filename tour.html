@@ -55,7 +55,7 @@ const P={
  p_stair:{n:'Stair',s:'first floor',x:2.5,y:25.5,f:1,yaw:-90,d:'The stair lobby with the link door to your existing house. The stair is the sky court, lit from the glass roof.'},
  p_master:{n:'Master bedroom',s:'second floor',x:5.2,y:6.6,f:2,yaw:-90,d:'King bed, wardrobe, and the sliding door to the balcony with planters.'},
  p_bed2:{n:'Bedroom 2',s:'second floor',x:6,y:16.6,f:2,yaw:-90,d:'Double bed and study desk; the glass wall looks into the stair sky court.'},
- p_bath:{n:'Bathroom',s:'second floor',x:6.9,y:12.6,f:2,yaw:-90,d:'Shared bathroom: wall-hung WC, floating vanity with a lit mirror, rain shower behind glass.'},
+ p_bath:{n:'Bathroom',s:'second floor',x:6.9,y:12.6,f:2,yaw:-90,look:{x:5,y:14},la:-.3,d:'Shared bathroom: wall-hung WC, floating vanity with a lit mirror, rain shower behind glass.'},
  p_roof:{n:'Roof',s:'terrace',x:7.8,y:11.8,f:3,yaw:0,d:'Sit-out under the solar pergola, covered washing area, planters and the glass roof over the stair.'}
 };
 const LINKS={p_street:['p_parking'],p_parking:['p_street','p_living'],p_living:['p_kitchen','p_stair'],p_kitchen:['p_living','p_stair'],p_stair:['p_living','p_kitchen','p_master','p_parking','p_roof'],
@@ -86,10 +86,12 @@ async function go(k){
  if(k==='turn'){stage.style.display='none';turnEl.style.display='flex';showFrame(Math.round(N/2));preloadTurn();return}
  turnEl.style.display='none';stage.style.display='block';
  fade.style.opacity=1;loadEl.style.display='block';const t=await tex(k);if(cur!==k)return;loadEl.style.display='none';
- mat.map=t;mat.needsUpdate=true;lon=0;lat=-.05;fade.style.opacity=0;
+ mat.map=t;mat.needsUpdate=true;lon=p.look?bearing(p,Object.assign({f:p.f},p.look)):0;lat=p.la??-.05;fade.style.opacity=0;
+ const used=[];
  (LINKS[k]||[]).forEach(o=>{const q=P[o],el=document.createElement('button');el.className='hs';const up=q.f>p.f&&p.f>=0&&q.f>=0,dn=q.f<p.f&&p.f>=0&&q.f>=0;
   el.innerHTML='<i>'+(up?'↑':dn?'↓':'›')+'</i><span>'+q.n+'</span>';el.onclick=e=>{e.stopPropagation();go(o)};document.body.appendChild(el);
-  hs.push({el,v:dirOf(bearing(p,q),-.22).multiplyScalar(10)})});
+  const b=bearing(p,q);let pitch=-.22;used.forEach(u=>{if(Math.abs(Math.atan2(Math.sin(u-b),Math.cos(u-b)))<.22)pitch+=.3});used.push(b);
+  hs.push({el,v:dirOf(b,pitch).multiplyScalar(10)})});
  (LINKS[k]||[]).forEach(o=>tex(o)); // warm the cache for the next rooms
 }
 // drag to look

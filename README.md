@@ -7,6 +7,7 @@ Concept house design for a 15 × 30 ft plot (15 ft frontage, 30 ft deep; stilt p
 | File | What it is |
 |---|---|
 | `index.html` | Start page linking both designs |
+| `tour.html` | Realistic 360° walk-through: Cycles panoramas of each room (`renders/tour/p_*.jpg`) and a 30-frame outside turntable (`t00`–`t29`) |
 | `photos.html` | Realistic photos (Blender Cycles renders) of the latest design, outside and every room |
 | `ansari-house.html` | Latest design for 15 × 30: 2 bedrooms, private kitchen, stair sky court, link on the left, open roof; 3D model, cutaway plans, evening lighting |
 | `jaali-house.html` | Older concept for the earlier (wrong) 20 × 25 size, kept for reference |
@@ -29,6 +30,8 @@ pip install bpy            # Blender as a Python module
 cd renders/source
 python3 build.py front living kitchen --res 1440 900 --samples 96   # writes out/<view>.jpg
 ```
+
+Tour: `python3 build.py p_living p_kitchen --res 2048 1024 --samples 48` renders 360° panoramas; `python3 build.py turn30 --res 1200 750 --samples 40` renders the outside turntable.
 
 Views: front, dusk, car, living, kitchen, master, bed2, bath, stair2, roof, aerial. After changing the plan, export `window.HOUSE` again to `house.json` and re-render.
 
