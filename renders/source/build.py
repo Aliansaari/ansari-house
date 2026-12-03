@@ -1149,7 +1149,47 @@ VIEWS_DEF = {
     'roof':    ('day', .0, (4.2, 4.4, 5.6), (9.5, 20, 3.5), 16, 0.0, 0, 0),
     'aerial':  ('day', .0, (55, -55, 80), (7.5, 14, 22), 30, -0.3, 0, 0),
 }
+PANOS = {
+    # name: (floor index or None, x, y, eye height above that floor, world, interior light scale, exposure, yaw deg so the view opens facing +y)
+    'p_street':  (None, 7.5, -14, 5.4, 'day', .0, -.4, 0),
+    'p_parking': (0, 2.6, 9, 5.0, 'day', .7, .2, 0),
+    'p_living':  (1, 8.5, 7.4, 5.0, 'int', .8, .6, 180),
+    'p_kitchen': (1, 10.2, 16.4, 5.0, 'int', .8, .7, 90),
+    'p_stair':   (1, 2.5, 25.5, 5.0, 'int', .8, .7, -90),
+    'p_master':  (2, 5.2, 6.6, 5.0, 'int', .8, .6, -90),
+    'p_bed2':    (2, 6.0, 16.6, 5.0, 'int', .8, .7, -90),
+    'p_bath':    (2, 6.9, 12.6, 5.0, 'int', 1.0, .6, -90),
+    'p_roof':    (3, 7.8, 11.8, 5.2, 'day', .0, .0, 0),
+}
+def pano(name, res, samples):
+    fl, x, y, eye, world, il, exp, yaw = PANOS[name]
+    for o in list(bpy.data.objects):
+        if o.type == 'CAMERA' or o.name.startswith('sun'): bpy.data.objects.remove(o)
+    setup_world(world); set_interior(il > 0, il if il > 0 else 1)
+    cd = bpy.data.cameras.new('pano'); cd.type = 'PANO'; cd.panorama_type = 'EQUIRECTANGULAR'; cd.clip_start = .05
+    co = bpy.data.objects.new('pano', cd); coll.objects.link(co)
+    z = (0.45 if fl is None else LV[fl]) + eye
+    co.location = (x * FT, y * FT, z * FT); co.rotation_euler = (math.pi / 2, 0, math.radians(yaw)); scene.camera = co
+    render(name, res, samples, exp)
+
+def turntable(n, res, samples, start=0):
+    for o in list(bpy.data.objects):
+        if o.type == 'CAMERA' or o.name.startswith('sun'): bpy.data.objects.remove(o)
+    setup_world('day'); set_interior(False)
+    for k in range(start, n):
+        a = math.radians(-80 + 160 * k / (n - 1))
+        for o in list(bpy.data.objects):
+            if o.type == 'CAMERA': bpy.data.objects.remove(o)
+        pos = (7.5 + 72 * math.sin(a), 12 - 72 * math.cos(a), 58)
+        camera(pos, (7.5, 13, 17), 32, 0)
+        render('t%02d' % k, res, samples, -.3)
+        print('turn', k, flush=True)
+
 for v in VIEWS:
+    if v.startswith('p_'):
+        pano(v, (RES[0], RES[0] // 2), SAMPLES); print('rendered', v, flush=True); continue
+    if v.startswith('turn'):
+        turntable(int(v[4:] or 30), RES, SAMPLES, int(os.environ.get('TT_START', 0))); continue
     world, il, pos, tgt, lens, exp, sh, por = VIEWS_DEF[v]
     for o in list(bpy.data.objects):
         if o.type == 'CAMERA' or o.name.startswith('sun'): bpy.data.objects.remove(o)

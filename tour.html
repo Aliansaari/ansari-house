@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Ansari House tour</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f3f1ec;--mute:#b9b6b0;--terra:#e27a50;--glass:rgba(18,20,22,.72)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111;color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+canvas{display:block}
+#turn{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#c9d6e2;touch-action:none;cursor:ew-resize}
+#turn img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}
+header{position:fixed;left:12px;top:12px;right:12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.card{background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:10px;padding:10px 14px;pointer-events:auto;max-width:460px}
+.card h1{font:700 22px/1.1 "Archivo Narrow",sans-serif;margin:0 0 3px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+header a{color:var(--ink);font-size:14px;text-decoration:none;white-space:nowrap}
+nav{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.65) 35%);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:var(--glass);color:var(--ink);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:9px 15px;font:600 14px Archivo,sans-serif;cursor:pointer}
+nav button small{display:block;font-weight:400;color:var(--mute);font-size:11px;line-height:1.1}
+nav button[aria-pressed=true]{background:var(--ink);color:#141414;border-color:var(--ink)}
+nav button[aria-pressed=true] small{color:#555}
+.hs{position:fixed;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:0;color:var(--ink);font:600 13px Archivo,sans-serif;padding:0}
+.hs i{width:38px;height:38px;border-radius:50%;border:3px solid #fff;background:rgba(226,122,80,.85);box-shadow:0 2px 10px rgba(0,0,0,.4);display:grid;place-items:center;font-style:normal;font-size:18px}
+.hs span{background:var(--glass);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.hs:hover i{transform:scale(1.12)}
+#hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--glass);padding:10px 16px;border-radius:999px;pointer-events:none;transition:opacity .6s}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
+#load{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--glass);padding:6px 12px;border-radius:999px;font-size:13px;display:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="turn"><img alt="The house from above, turning"></div>
+<div id="fade"></div>
+<header><div class="card"><h1 id="title">Ansari House</h1><p id="desc">Drag to look around. Tap the orange circles or the buttons below to move between rooms.</p></div><div class="card"><a href="photos.html">Photos</a> · <a href="ansari-house.html">3D model</a></div></header>
+<div id="hint">Drag to look around</div>
+<div id="load">Loading…</div>
+<nav id="nav"></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Each panorama is a Blender Cycles render (equirectangular) from renders/source/build.py.
+// x, y in plan feet (x across the plot, y from the road), yaw = the Blender camera's heading, so hotspots can point at the other rooms.
+const P={
+ turn:{n:'Outside',s:'turn the house',d:'Drag left or right to turn the house and see it from every side of the street.'},
+ p_street:{n:'Street',s:'outside',x:7.5,y:-14,f:-1,yaw:0,d:'Standing across the road. Stone strip and gate on the left, car gate, living hall window, bedroom balcony.'},
+ p_parking:{n:'Parking',s:'stilt',x:2.6,y:9,f:0,yaw:0,d:'Stilt floor: the car, the entry path on the left, two-wheelers and the guest WC behind.'},
+ p_living:{n:'Living hall',s:'first floor',x:8.5,y:7.4,f:1,yaw:180,d:'The guest hall at the front: two sofas, the wood TV wall and the big window with sheer curtains.'},
+ p_kitchen:{n:'Kitchen',s:'first floor',x:10.2,y:16.4,f:1,yaw:90,d:'The family kitchen, with the dining table through the opening. Guests in the hall cannot see in here.'},
+ p_stair:{n:'Stair',s:'first floor',x:2.5,y:25.5,f:1,yaw:-90,d:'The stair lobby with the link door to your existing house. The stair is the sky court, lit from the glass roof.'},
+ p_master:{n:'Master bedroom',s:'second floor',x:5.2,y:6.6,f:2,yaw:-90,d:'King bed, wardrobe, and the sliding door to the balcony with planters.'},
+ p_bed2:{n:'Bedroom 2',s:'second floor',x:6,y:16.6,f:2,yaw:-90,d:'Double bed and study desk; the glass wall looks into the stair sky court.'},
+ p_bath:{n:'Bathroom',s:'second floor',x:6.9,y:12.6,f:2,yaw:-90,d:'Shared bathroom: wall-hung WC, floating vanity with a lit mirror, rain shower behind glass.'},
+ p_roof:{n:'Roof',s:'terrace',x:7.8,y:11.8,f:3,yaw:0,d:'Sit-out under the solar pergola, covered washing area, planters and the glass roof over the stair.'}
+};
+const LINKS={p_street:['p_parking'],p_parking:['p_street','p_living'],p_living:['p_kitchen','p_stair'],p_kitchen:['p_living','p_stair'],p_stair:['p_living','p_kitchen','p_master','p_parking','p_roof'],
+ p_master:['p_bath','p_bed2','p_stair'],p_bed2:['p_master','p_bath','p_stair'],p_bath:['p_master','p_bed2'],p_roof:['p_stair']};
+// rooms on another floor are reached through the stair, so point those hotspots at the stair position
+const STAIR_XY={x:6,y:26};
+const N=30; // turntable frames
+
+const stage=document.getElementById('stage'),turnEl=document.getElementById('turn'),timg=turnEl.querySelector('img');
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(75,1,.1,100);
+const geo=new THREE.SphereGeometry(50,96,48);geo.scale(-1,1,1);
+const mat=new THREE.MeshBasicMaterial({color:0xffffff});const sphere=new THREE.Mesh(geo,mat);scene.add(sphere);
+const loader=new THREE.TextureLoader(),cache={};
+let lon=0,lat=0,cur=null,auto=true,hs=[];
+function size(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?90:72;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+// lon = angle to the right of the image centre (radians); direction in three space: (-cos, *, -sin)
+function dirOf(lo,la){return new THREE.Vector3(-Math.cos(lo)*Math.cos(la),Math.sin(la),-Math.sin(lo)*Math.cos(la))}
+function bearing(a,b){const tx=b.f===a.f||a.f<0||b.f<0?b:STAIR_XY;let dx=tx.x-a.x,dy=tx.y-a.y;if(b===P.p_stair&&a.f!==1){dx=STAIR_XY.x-a.x;dy=STAIR_XY.y-a.y}
+ const t=a.yaw*Math.PI/180,f=[-Math.sin(t),Math.cos(t)],r=[Math.cos(t),Math.sin(t)];return Math.atan2(dx*r[0]+dy*r[1],dx*f[0]+dy*f[1])}
+function tex(k){return cache[k]||(cache[k]=new Promise(res=>loader.load('renders/tour/'+k+'.jpg',t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();res(t)})))}
+const fade=document.getElementById('fade'),loadEl=document.getElementById('load');
+async function go(k){
+ if(k===cur)return;cur=k;const p=P[k];document.getElementById('title').textContent=p.n+(p.s?' · '+p.s:'');document.getElementById('desc').textContent=p.d;
+ [...nav.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ hs.forEach(h=>h.el.remove());hs=[];
+ if(k==='turn'){stage.style.display='none';turnEl.style.display='flex';showFrame(Math.round(N/2));preloadTurn();return}
+ turnEl.style.display='none';stage.style.display='block';
+ fade.style.opacity=1;loadEl.style.display='block';const t=await tex(k);if(cur!==k)return;loadEl.style.display='none';
+ mat.map=t;mat.needsUpdate=true;lon=0;lat=-.05;fade.style.opacity=0;
+ (LINKS[k]||[]).forEach(o=>{const q=P[o],el=document.createElement('button');el.className='hs';const up=q.f>p.f&&p.f>=0&&q.f>=0,dn=q.f<p.f&&p.f>=0&&q.f>=0;
+  el.innerHTML='<i>'+(up?'↑':dn?'↓':'›')+'</i><span>'+q.n+'</span>';el.onclick=e=>{e.stopPropagation();go(o)};document.body.appendChild(el);
+  hs.push({el,v:dirOf(bearing(p,q),-.22).multiplyScalar(10)})});
+ (LINKS[k]||[]).forEach(o=>tex(o)); // warm the cache for the next rooms
+}
+// drag to look
+let down=null;
+stage.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,lon,lat};auto=false;hint.style.opacity=0;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!down)return;const k=cam.fov/innerHeight*Math.PI/180;lon=down.lon-(e.clientX-down.x)*k;lat=Math.max(-1.45,Math.min(1.45,down.lat+(e.clientY-down.y)*k))});
+stage.addEventListener('pointerup',()=>down=null);stage.addEventListener('pointercancel',()=>down=null);
+stage.addEventListener('wheel',e=>{e.preventDefault();cam.fov=Math.max(35,Math.min(100,cam.fov+e.deltaY*.04));cam.updateProjectionMatrix()},{passive:false});
+// pinch zoom
+let pinch=null;stage.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch={d:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),f:cam.fov};down=null}},{passive:true});
+stage.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);cam.fov=Math.max(35,Math.min(100,pinch.f*pinch.d/d));cam.updateProjectionMatrix()}},{passive:true});
+stage.addEventListener('touchend',()=>pinch=null);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')lon-=.08;if(e.key==='ArrowRight')lon+=.08;if(e.key==='ArrowUp')lat=Math.min(1.45,lat+.06);if(e.key==='ArrowDown')lat=Math.max(-1.45,lat-.06)});
+// outside turntable
+const frames=[];let fi=0;function src(i){return 'renders/tour/t'+String(i).padStart(2,'0')+'.jpg'}
+function preloadTurn(){if(frames.length)return;for(let i=0;i<N;i++){const im=new Image();im.src=src(i);frames.push(im)}}
+function showFrame(i){fi=Math.max(0,Math.min(N-1,i));timg.src=src(fi)}
+let tdown=null;turnEl.addEventListener('pointerdown',e=>{tdown={x:e.clientX,i:fi};hint.style.opacity=0;turnEl.setPointerCapture(e.pointerId)});
+turnEl.addEventListener('pointermove',e=>{if(tdown)showFrame(tdown.i+Math.round((e.clientX-tdown.x)/Math.max(14,innerWidth/45)))});
+turnEl.addEventListener('pointerup',()=>tdown=null);
+// nav
+const nav=document.getElementById('nav');
+['turn','p_street','p_parking','p_living','p_kitchen','p_stair','p_master','p_bed2','p_bath','p_roof'].forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.innerHTML=P[k].n+'<small>'+P[k].s+'</small>';b.onclick=()=>go(k);nav.appendChild(b)});
+const hint=document.getElementById('hint');setTimeout(()=>hint.style.opacity=0,3500);
+const v=new THREE.Vector3();
+function loop(){requestAnimationFrame(loop);if(stage.style.display==='none')return;if(auto)lon+=.0008;
+ cam.lookAt(dirOf(lon,lat));renderer.render(scene,cam);
+ hs.forEach(h=>{v.copy(h.v).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;h.el.style.display=vis?'flex':'none';if(vis){h.el.style.left=((v.x+1)/2*innerWidth)+'px';h.el.style.top=((1-v.y)/2*innerHeight)+'px'}})}
+loop();go(new URLSearchParams(location.search).get('v')||'p_street');
+</script>
+</body>
+</html>
