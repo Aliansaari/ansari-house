@@ -687,6 +687,7 @@ def furnish(i, cut):
         else:
             car(f(6.4), f(.9), f(12.4), f(15.6), L)
         real_plant(1.5, 15.2, 'potted_plant_01', 1.3)
+        if cut is None: ceiling_lights(0, [(.75, .25, 14.25, 16.25), (.75, 16.25, 14.25, 19.5), (.75, 24.25, 5.25, 30.25), (5.25, 24.25, 14.25, 30.25)])
         bike(6.9, 20.3, 23.6); bike(8.9, 20.3, 23.6)
         wc(12.8, 24, '-y'); basin(10.25, 20, 11.6, 21.2, '+x')
         cabinet(.75, 21, 1.9, 23.8, 1.0, M['oak'], '+x', 0, 2)
@@ -716,7 +717,7 @@ def furnish(i, cut):
         wc(1.85, 15.25, '-y'); basin(2.7, 11.5, 4.08, 12.6, '-x')
         real_plant(1.5, 16.6, 'potted_plant_01', 1.3); real_plant(13.4, 10.5, 'potted_plant_02', .85)
         fan(7.5, 7.0)
-        if cut is None: ceiling_lights(i, [(.75, 2.75, 14.25, 11.25), (4.33, 11.25, 14.25, 17.4), (4.33, 17.6, 14.25, 24)])
+        if cut is None: ceiling_lights(i, [(.75, 2.75, 14.25, 11.25), (4.33, 11.25, 14.25, 17.4), (4.33, 17.6, 14.25, 24), (.75, 24.25, 5.25, 30.25)])
     if i == 2:
         bed(7.75, 2, 14.25, 7, '+x')
         for yy in (1.3, 7.7):
@@ -743,7 +744,7 @@ def furnish(i, cut):
         cabinet(4, 21, 6, 24, 2.3, M['ward'], '+x', 0, 3); table(7.8, 22.4, 11.4, 24, M['walnut'], .75, .04)
         if asset('dining_chair_02', 9.6, 21.7, L, 180, h=.95) is None: chair(9.6, 21.6, '-y')
         real_plant(1.5, 22.6, 'potted_plant_02', .8)
-        if cut is None: ceiling_lights(i, [(.75, .75, 14.25, 10.75), (4, 15, 14.25, 24)])
+        if cut is None: ceiling_lights(i, [(.75, .75, 14.25, 10.75), (4, 15, 14.25, 24), (.75, 24.25, 5.25, 30.25), (.75, 11, 3.75, 24)])
     if i == 3:
         planter(.9, .4, 14.1, 1.3, .5); planter(.9, 1.4, 1.9, 14.5, .5); planter(13.1, 1.4, 14.1, 9.5, .5)
         for (x1, y1, x2, y2) in [(4.5, 11.25, 8.5, 14.5), (9.75, 11.25, 13.75, 14.5)]:
@@ -1070,6 +1071,20 @@ elif VIEW == 'kitchen_wide':
 elif VIEW == 'bedroom_wide':
     build(); world(False)
     camera((f(4.2), f(10.2), LV[2] + 1.45), (f(12.8), f(3.4), LV[2] + 1.0), 16, 0, 0, True)
+elif VIEW == 'pano':
+    # 360-degree photo for the walkthrough; image centre faces +y (towards the back of the plot)
+    PANOS = {'street': (7.5, -13.0, 0, 1.6), 'stilt': (2.4, 11.0, 0, 1.6), 'lobby': (3.0, 26.0, 0, 1.6),
+             'living': (8.6, 5.6, 1, 1.5), 'dining': (5.6, 14.6, 1, 1.5), 'kitchen': (8.0, 21.0, 1, 1.5),
+             'bedroom1': (5.6, 6.0, 2, 1.5), 'bedroom2': (6.4, 18.8, 2, 1.5), 'roof': (7.5, 8.5, 3, 1.6)}
+    px, py, pf, ph = PANOS[arg('--at', 'living')]
+    build(); world(False)
+    z = (LV[pf] if pf else 0.14) + ph
+    cam = bpy.data.cameras.new('Pano'); cam.type = 'PANO'
+    for tgt in (cam, getattr(cam, 'cycles', None)):
+        try: tgt.panorama_type = 'EQUIRECTANGULAR'
+        except Exception: pass
+    ob = bpy.data.objects.new('Pano', cam); SC.collection.objects.link(ob); SC.camera = ob
+    ob.location = (f(px), f(py), z); ob.rotation_euler = (math.pi / 2, 0, 0)
 elif VIEW == 'export':
     build(); export_web(OUT); sys.exit(0)
 

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Walk through Ansari House</title>
+<meta name="theme-color" content="#1b2127">
+<link rel="stylesheet" href="site.css">
+<style>
+html,body{height:100%}
+body{background:#1b2127;color:var(--dusk-ink);overflow:hidden;display:flex;flex-direction:column}
+.bar{position:relative}
+#view{position:relative;flex:1;min-height:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#view.drag{cursor:grabbing}
+#view canvas{display:block;width:100%;height:100%}
+.fade{position:absolute;inset:0;background:#1b2127;opacity:0;pointer-events:none;transition:opacity .28s ease}
+.fade.on{opacity:1}
+
+/* where you are */
+.here{position:absolute;left:clamp(12px,2.4vw,32px);top:clamp(12px,2.4vw,28px);padding:10px 14px 9px;background:color-mix(in srgb,#1b2127 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-left:2px solid var(--brass);pointer-events:none}
+.here small{display:block;font:400 14px/1.2 var(--text);color:#9aa3aa}
+.here b{display:block;font:700 clamp(24px,2.4vw,34px)/1 var(--display);color:#fff}
+
+/* spots to walk to: rings on the floor */
+.spot{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:none;border:0;padding:6px;color:#fff}
+.spot i{width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#ffffff26;box-shadow:0 2px 14px #0007;display:grid;place-items:center;transition:transform .15s,background .15s}
+.spot i::after{content:"";width:12px;height:12px;border-radius:50%;background:#fff}
+.spot.stair i{border-color:var(--brass);background:#b5914a33}.spot.stair i::after{background:var(--brass)}
+.spot span{font:700 16px/1 var(--display);letter-spacing:.02em;padding:5px 8px;background:#1b2127cc;white-space:nowrap}
+.spot:hover i,.spot:focus-visible i{transform:scale(1.12);background:#ffffff55}
+.spot:focus-visible{outline:none}
+.spot[hidden]{display:none}
+
+/* every spot, grouped by floor */
+.rooms{position:absolute;left:0;right:0;bottom:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:8px clamp(8px,2vw,24px) calc(8px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#1b2127f0,#1b2127c0)}
+.rooms::-webkit-scrollbar{display:none}
+.rooms .grp{display:flex;gap:2px;align-items:flex-end;padding-right:12px;margin-right:10px;border-right:1px solid #ffffff22}
+.rooms .grp:last-child{border:0}
+.rooms .lv{font:400 12px/1 var(--text);color:#7f8890;writing-mode:vertical-rl;transform:rotate(180deg);margin-right:4px;align-self:center;white-space:nowrap}
+.rooms button{all:unset;cursor:pointer;padding:10px 12px 8px;font:700 18px/1 var(--display);color:#aeb6bd;border-bottom:2px solid transparent;white-space:nowrap}
+.rooms button:hover{color:#fff}
+.rooms button[aria-current="true"]{color:#fff;border-color:var(--brass)}
+.rooms button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.hint{position:absolute;right:clamp(12px,2.4vw,32px);top:clamp(12px,2.4vw,28px);margin:0;font-size:14px;color:#c4c9cd;padding:8px 12px;background:#1b2127b0;max-width:28ch;pointer-events:none;transition:opacity .6s}
+.hint.gone{opacity:0}
+.load{position:absolute;inset:0;display:grid;place-items:center;background:#1b2127;transition:opacity .5s;z-index:3}
+.load.done{opacity:0;pointer-events:none}
+.load p{color:#9aa3aa}
+@media (max-width:700px){.hint{top:auto;bottom:70px;right:12px;left:12px;max-width:none;text-align:center}.spot span{font-size:14px}.spot i{width:40px;height:40px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<header class="bar dark">
+  <a class="name" href="index.html">ANSARI HOUSE</a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="walkthrough.html" aria-current="page">Walk through</a>
+    <a href="model.html">3D</a>
+    <a href="ansari-house-15x31.html">Plans</a>
+  </nav>
+</header>
+<main id="view" aria-label="360 degree view. Drag to look around.">
+  <div class="here" aria-live="polite"><small id="hereLv">Street</small><b id="hereName">In front of the house</b></div>
+  <p class="hint" id="hint">Drag to look around. Tap a ring to walk there.</p>
+  <div id="spots"></div>
+  <nav class="rooms" id="rooms" aria-label="Go to a room"></nav>
+  <div class="fade" id="fade"></div>
+  <div class="load" id="load"><p>Loading the view</p></div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+const FT = 0.3048, LV = [0.14, 3.18, 6.18, 9.18];
+// spot: plan position (feet), floor, eye height, label, floor label
+const S = {
+  street:   { p: [7.5, -13.0], f: 0, h: 1.6, name: 'In front of the house', lv: 'Street', yaw: 0, lat: 16 },
+  stilt:    { p: [2.4, 11.0],  f: 0, h: 1.6, name: 'Stilt walkway', lv: 'Stilt +0′7″', yaw: 0 },
+  lobby:    { p: [3.0, 26.0],  f: 0, h: 1.6, name: 'Stair lobby', lv: 'Stilt +0′7″', yaw: 0 },
+  living:   { p: [8.6, 5.6],   f: 1, h: 1.5, name: 'Living room', lv: 'Family floor +10′5″', yaw: 0 },
+  dining:   { p: [5.6, 14.6],  f: 1, h: 1.5, name: 'Dining', lv: 'Family floor +10′5″', yaw: 25 },
+  kitchen:  { p: [8.0, 21.0],  f: 1, h: 1.5, name: 'Kitchen', lv: 'Family floor +10′5″', yaw: 0 },
+  bedroom1: { p: [5.6, 6.0],   f: 2, h: 1.5, name: 'Front bedroom', lv: 'Bedrooms +20′3″', yaw: 120 },
+  bedroom2: { p: [6.4, 18.8],  f: 2, h: 1.5, name: 'Back bedroom', lv: 'Bedrooms +20′3″', yaw: 90 },
+  roof:     { p: [7.5, 8.5],   f: 3, h: 1.6, name: 'Roof terrace', lv: 'Open roof +30′1″', yaw: 180 },
+};
+const STAIR = [9.6, 27.0];
+const LINKS = {
+  street: ['stilt'], stilt: ['street', 'lobby'], lobby: ['stilt', 'up:dining'],
+  living: ['dining', 'kitchen'], dining: ['living', 'kitchen', 'down:lobby', 'up:bedroom2'], kitchen: ['dining', 'living'],
+  bedroom1: ['bedroom2', 'down:dining', 'up:roof'], bedroom2: ['bedroom1', 'down:dining', 'up:roof'], roof: ['down:bedroom2'],
+};
+const GROUPS = [['Outside', ['street']], ['Stilt', ['stilt', 'lobby']], ['Family floor', ['living', 'dining', 'kitchen']], ['Bedrooms', ['bedroom1', 'bedroom2']], ['Roof', ['roof']]];
+const SHORT = { street: 'Street', stilt: 'Walkway', lobby: 'Stair lobby', living: 'Living', dining: 'Dining', kitchen: 'Kitchen', bedroom1: 'Front bedroom', bedroom2: 'Back bedroom', roof: 'Roof' };
+// image centre faces the back of the plot (+y in plan) -> scene +X; plan +x -> scene +Z
+const dirTo = (dx, dy, dz) => new THREE.Vector3(dy * FT, dz, dx * FT);
+
+const view = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 100);
+const loader = new THREE.TextureLoader();
+const cache = {};
+function tex(id) {
+  if (!cache[id]) cache[id] = new Promise((ok, bad) => loader.load(`renders/pano/${id}.jpg`, (t) => {
+    t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy(); ok(t);
+  }, undefined, bad));
+  return cache[id];
+}
+
+let lon = 0, lat = -4, cur = null, needs = true;
+const spotsEl = document.getElementById('spots');
+let markers = [];
+
+function buildRooms() {
+  document.getElementById('rooms').innerHTML = GROUPS.map(([g, ids]) =>
+    `<div class="grp"><span class="lv">${g}</span>${ids.map((id) => `<button type="button" data-id="${id}">${SHORT[id]}</button>`).join('')}</div>`).join('');
+  document.getElementById('rooms').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.id); });
+}
+
+function placeMarkers(id) {
+  const a = S[id]; spotsEl.innerHTML = ''; markers = [];
+  for (const l of LINKS[id]) {
+    const [kind, tid] = l.includes(':') ? l.split(':') : ['walk', l];
+    const t = S[tid];
+    let v;
+    if (kind === 'walk') {
+      const dz = (t.f === a.f ? 0 : (LV[t.f] - LV[a.f])) - a.h;   // the ring sits on the floor where you will stand
+      v = dirTo(t.p[0] - a.p[0], t.p[1] - a.p[1], dz);
+    } else {
+      v = dirTo(STAIR[0] - a.p[0], STAIR[1] - a.p[1], kind === 'up' ? 0.6 : -a.h);
+    }
+    const b = document.createElement('button');
+    b.className = 'spot' + (kind === 'walk' ? '' : ' stair'); b.type = 'button';
+    b.innerHTML = `<i></i><span>${kind === 'up' ? 'Up to ' : kind === 'down' ? 'Down to ' : ''}${SHORT[tid]}</span>`;
+    b.setAttribute('aria-label', `${kind === 'up' ? 'Go up to' : kind === 'down' ? 'Go down to' : 'Walk to'} ${t.name}`);
+    b.addEventListener('click', (e) => { e.stopPropagation(); go(tid); });
+    spotsEl.appendChild(b); markers.push({ el: b, v: v.normalize().multiplyScalar(10) });
+    tex(tid);   // preload where you might go next
+  }
+}
+
+const fade = document.getElementById('fade');
+async function go(id, first = false) {
+  if (id === cur) return;
+  if (!first) { fade.classList.add('on'); await new Promise((r) => setTimeout(r, 280)); }
+  const t = await tex(id);
+  scene.background = t; cur = id; lon = S[id].yaw; lat = S[id].lat ?? -4;
+  document.getElementById('hereLv').textContent = S[id].lv; document.getElementById('hereName').textContent = S[id].name;
+  document.querySelectorAll('.rooms button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === id)));
+  document.querySelector(`.rooms button[data-id="${id}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  placeMarkers(id); history.replaceState(null, '', '#' + id); needs = true;
+  fade.classList.remove('on'); document.getElementById('load').classList.add('done');
+}
+
+// look around: drag, wheel or pinch to zoom, arrow keys
+let drag = null, pinch = null;
+view.addEventListener('pointerdown', (e) => { if (e.target.closest('.spot,.rooms')) return; drag = { x: e.clientX, y: e.clientY, lon, lat }; view.classList.add('drag'); view.setPointerCapture(e.pointerId); hint(); });
+view.addEventListener('pointermove', (e) => { if (!drag || pinch) return; const k = camera.fov / view.clientHeight; lon = drag.lon - (e.clientX - drag.x) * k; lat = Math.max(-85, Math.min(85, drag.lat + (e.clientY - drag.y) * k)); needs = true; });
+const end = () => { drag = null; view.classList.remove('drag'); };
+view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+view.addEventListener('wheel', (e) => { e.preventDefault(); camera.fov = Math.max(35, Math.min(95, camera.fov + e.deltaY * 0.04)); camera.updateProjectionMatrix(); needs = true; }, { passive: false });
+view.addEventListener('touchstart', (e) => { if (e.touches.length === 2) pinch = { d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), f: camera.fov }; }, { passive: true });
+view.addEventListener('touchmove', (e) => { if (pinch && e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); camera.fov = Math.max(35, Math.min(95, pinch.f * pinch.d / d)); camera.updateProjectionMatrix(); needs = true; } }, { passive: true });
+view.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinch = null; });
+addEventListener('keydown', (e) => { const s = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 4], ArrowDown: [0, -4] }[e.key]; if (s && !e.target.closest('button')) { lon += s[0]; lat = Math.max(-85, Math.min(85, lat + s[1])); needs = true; } });
+let hinted = false; function hint() { if (!hinted) { hinted = true; document.getElementById('hint').classList.add('gone'); } }
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w < h ? 85 : 72; camera.updateProjectionMatrix(); needs = true;
+}
+new ResizeObserver(resize).observe(view); resize();
+
+const tmp = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  if (!needs) return; needs = false;
+  const phi = THREE.MathUtils.degToRad(90 - lat), th = THREE.MathUtils.degToRad(lon);
+  // lon 0 looks at scene +X (the back of the plot); positive lon turns right
+  camera.lookAt(Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th));
+  renderer.render(scene, camera);
+  const w = view.clientWidth, h = view.clientHeight;
+  for (const m of markers) {
+    tmp.copy(m.v).project(camera);
+    const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.2 && Math.abs(tmp.y) < 1.2;
+    m.el.hidden = !vis;
+    if (vis) m.el.style.transform = `translate(${(tmp.x + 1) / 2 * w}px, ${(1 - tmp.y) / 2 * h}px) translate(-50%,-50%)`;
+  }
+});
+buildRooms();
+const start = location.hash.slice(1);
+go(S[start] ? start : 'street', true).catch(() => { document.querySelector('#load p').textContent = 'The view could not load. Check your connection and reload the page.'; });
+</script>
+</body>
+</html>
